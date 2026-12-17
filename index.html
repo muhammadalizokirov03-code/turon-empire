@@ -412,9 +412,9 @@
 
       <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
         <div class="text-xs font-extrabold text-amber-950">2- va 3-do'st (Xonaga Kirish)</div>
-        <div class="flex gap-2">
-          <input id="joinRoomCodeInput" type="text" maxlength="6" placeholder="Kod (masalan: 4829)" class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-extrabold tracking-widest uppercase text-stone-900">
-          <select id="joinSeatSelect" class="bg-white border border-amber-300 rounded-xl px-2.5 py-2 text-xs font-bold text-stone-900">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="joinRoomCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="Kod: 4829" class="w-full min-w-0 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-extrabold tracking-widest uppercase text-stone-900">
+          <select id="joinSeatSelect" class="w-full min-w-0 bg-white border border-amber-300 rounded-xl px-2.5 py-2 text-xs font-bold text-stone-900">
             <option value="1">2-Sarkarda</option>
             <option value="2">3-Sarkarda</option>
           </select>
@@ -2099,7 +2099,8 @@ function hostOnlineRoom() {
   const peerId = `turon-empire-room-${code}`;
   updateRoomUI('Xona yaratilmoqda...');
   try {
-    const peer = new Peer(peerId);
+    const peerOpts = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+    const peer = new Peer(peerId, peerOpts);
     mp = { active: true, isHost: true, code, peer, conns: [], hostConn: null, mySeat: 0 };
     peer.on('open', () => {
       playSfx('win');
@@ -2130,7 +2131,7 @@ function hostOnlineRoom() {
       updateRoomUI(`<span class="text-rose-700">Aloqa xatosi: ${escapeHtml(err.type || 'ulanib bolmadi')}. Qayta urinib ko'ring.</span>`);
     });
   } catch (e) {
-    updateRoomUI('<span class="text-rose-700">Xona ochishda xatolik yuz berdi.</span>');
+    updateRoomUI('<span class="text-rose-700">Canvas ko\'rish oynasida onlayn aloqa cheklangan. 2–3 qurilmada o\'ynash uchun ilovani brauzerda (GitHub Pages havolasida) oching!</span>');
   }
 }
 
@@ -2147,7 +2148,8 @@ function joinOnlineRoom() {
   }
   updateRoomUI(`<strong>${rawCode}</strong> xonasiga ulanilmoqda...`);
   try {
-    const peer = new Peer();
+    const peerOpts = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+    const peer = new Peer(peerOpts);
     mp = { active: true, isHost: false, code: rawCode, peer, conns: [], hostConn: null, mySeat: seat };
     peer.on('open', () => {
       const conn = peer.connect(`turon-empire-room-${rawCode}`, { reliable: true });
@@ -2172,7 +2174,7 @@ function joinOnlineRoom() {
     });
   } catch (e) {
     mp.active = false;
-    updateRoomUI('<span class="text-rose-700">Ulanishda xatolik yuz berdi.</span>');
+    updateRoomUI('<span class="text-rose-700">Canvas ko\'rish oynasida onlayn aloqa cheklangan. Ilovani brauzerda (GitHub Pages havolasida) ochib ulaning!</span>');
   }
 }
 
