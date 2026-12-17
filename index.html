@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TURON EMPIRE v3 — Jahon & Turon Tarixiy Strategiya Platformasi</title>
+<title>TURON EMPIRE v4 — Jahon & Turon Tarixiy Strategiya Platformasi</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -181,8 +180,8 @@
           </div>
         </div>
 
-        <div id="mapScrollViewport" class="w-full overflow-auto rounded-2xl border border-[#C8B48A] bg-[#E8DAC0]" style="max-height: 520px;">
-          <div id="mapZoomWrapper" style="transform-origin: 0 0; transition: transform 0.2s ease; width: 100%; min-width: 820px;">
+        <div id="mapScrollViewport" class="w-full overflow-auto rounded-2xl border border-[#C8B48A] bg-[#E8DAC0]" style="max-height: 520px; -webkit-overflow-scrolling: touch;">
+          <div id="mapZoomWrapper" style="transition: width 0.18s ease; width: 760px; min-width: 760px;">
           <svg id="turonMapSvg" viewBox="0 0 1440 760" class="w-full h-auto select-none block" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="parchmentGrad" x1="0" y1="0" x2="1" y2="1">
@@ -203,82 +202,55 @@
               </filter>
             </defs>
 
-            <!-- Ocean Backdrop -->
             <rect x="0" y="0" width="1440" height="760" fill="url(#seaGrad)"/>
             <rect x="6" y="6" width="1428" height="748" rx="16" fill="none" stroke="#8C734B" stroke-width="2.5"/>
 
-            <!-- Eurasia & North Africa Warm Parchment Landmass -->
             <path d="M 40 120 C 120 70, 260 60, 420 75 C 620 65, 860 55, 1120 85 C 1260 110, 1340 180, 1320 290 C 1300 390, 1260 470, 1180 510 C 1100 540, 1020 520, 960 610 C 920 675, 860 685, 825 600 C 785 520, 720 490, 640 505 C 550 525, 470 595, 410 560 C 370 535, 360 465, 310 450 C 260 440, 200 455, 120 435 C 60 415, 30 330, 40 240 Z" fill="url(#parchmentGrad)" stroke="#B59B6B" stroke-width="2"/>
-            <!-- British Isles -->
             <path d="M 80 140 C 100 125, 135 135, 138 175 C 140 205, 108 218, 86 202 C 68 188, 66 155, 80 140 Z" fill="url(#parchmentGrad)" stroke="#B59B6B" stroke-width="1.8"/>
-            <!-- North Africa / Egypt -->
             <path d="M 45 530 C 140 515, 290 525, 385 555 C 430 570, 455 645, 435 725 L 45 725 Z" fill="url(#parchmentGrad)" stroke="#B59B6B" stroke-width="2"/>
-            <!-- Japan Islands -->
             <path d="M 1345 310 C 1372 290, 1405 320, 1398 375 C 1392 425, 1355 452, 1332 435 C 1318 422, 1330 355, 1345 310 Z" fill="url(#parchmentGrad)" stroke="#B59B6B" stroke-width="1.8"/>
 
-            <!-- Mediterranean, Black, Caspian & Aral Seas -->
             <path d="M 70 438 C 160 422, 260 440, 355 462 C 398 475, 415 515, 372 532 C 280 545, 155 525, 65 505 Z" fill="url(#seaGrad)" stroke="#7EA4B3" stroke-width="1.4"/>
             <text x="235" y="492" text-anchor="middle" font-family="Cinzel, serif" font-size="10" font-weight="700" fill="#3B6675" letter-spacing="2">O'RTA YER DENGIZI</text>
-
             <ellipse cx="430" cy="378" rx="52" ry="24" fill="url(#seaGrad)" stroke="#7EA4B3" stroke-width="1.3"/>
             <text x="430" y="382" text-anchor="middle" font-family="Cinzel, serif" font-size="8.5" font-weight="700" fill="#3B6675">QORA D.</text>
-
             <path d="M 555 280 C 578 272, 594 315, 588 372 C 584 410, 560 420, 545 398 C 535 375, 540 295, 555 280 Z" fill="url(#seaGrad)" stroke="#7EA4B3" stroke-width="1.4"/>
             <text x="565" y="352" text-anchor="middle" font-family="Cinzel, serif" font-size="8.5" font-weight="700" fill="#3B6675" transform="rotate(-82 565 352)">KASPIY</text>
-
             <ellipse cx="645" cy="285" rx="22" ry="18" fill="url(#seaGrad)" stroke="#7EA4B3" stroke-width="1.3"/>
             <text x="645" y="288" text-anchor="middle" font-family="Cinzel, serif" font-size="7.5" font-weight="700" fill="#3B6675">OROL</text>
-
             <text x="720" y="695" text-anchor="middle" font-family="Cinzel, serif" font-size="12" font-weight="700" fill="#3B6675" letter-spacing="4">HIND OKEANI</text>
             <text x="1365" y="545" text-anchor="middle" font-family="Cinzel, serif" font-size="10" font-weight="700" fill="#3B6675" letter-spacing="2">TINCH OKEANI</text>
 
-            <!-- Cartographic Grid -->
             <g stroke="#B8A175" stroke-width="0.6" opacity="0.32">
-              <line x1="240" y1="12" x2="240" y2="748"/>
-              <line x1="480" y1="12" x2="480" y2="748"/>
-              <line x1="720" y1="12" x2="720" y2="748"/>
-              <line x1="960" y1="12" x2="960" y2="748"/>
+              <line x1="240" y1="12" x2="240" y2="748"/><line x1="480" y1="12" x2="480" y2="748"/>
+              <line x1="720" y1="12" x2="720" y2="748"/><line x1="960" y1="12" x2="960" y2="748"/>
               <line x1="1200" y1="12" x2="1200" y2="748"/>
-              <line x1="12" y1="190" x2="1428" y2="190"/>
-              <line x1="12" y1="380" x2="1428" y2="380"/>
-              <line x1="12" y1="570" x2="1428" y2="570"/>
+              <line x1="12" y1="190" x2="1428" y2="190"/><line x1="12" y1="380" x2="1428" y2="380"/><line x1="12" y1="570" x2="1428" y2="570"/>
             </g>
 
-            <!-- Deserts -->
             <ellipse cx="705" cy="348" rx="68" ry="30" fill="url(#desertDots)"/>
             <ellipse cx="1075" cy="255" rx="95" ry="34" fill="url(#desertDots)"/>
             <text x="1075" y="258" text-anchor="middle" font-family="Cinzel, serif" font-size="10" fill="#8C734B" letter-spacing="3" opacity="0.75">GOBI SAHROSI</text>
             <ellipse cx="220" cy="645" rx="125" ry="42" fill="url(#desertDots)"/>
             <text x="220" y="648" text-anchor="middle" font-family="Cinzel, serif" font-size="11" fill="#8C734B" letter-spacing="4" opacity="0.75">SAHROI KABIR</text>
 
-            <!-- Historic Rivers -->
-            <!-- Nile -->
             <path d="M 358 548 C 362 600, 355 660, 365 720" fill="none" stroke="#6E9FB0" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
-            <!-- Tigris-Euphrates -->
             <path d="M 465 445 C 485 480, 510 510, 540 545" fill="none" stroke="#6E9FB0" stroke-width="2.8" stroke-linecap="round" opacity="0.82"/>
-            <!-- Amudaryo & Sirdaryo -->
             <path d="M 650 305 C 675 355, 710 400, 775 450" fill="none" stroke="#6E9FB0" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
             <path d="M 662 285 C 720 295, 780 315, 865 348" fill="none" stroke="#6E9FB0" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-            <!-- Indus & Yellow River -->
             <path d="M 855 470 C 865 520, 885 570, 910 615" fill="none" stroke="#6E9FB0" stroke-width="3" stroke-linecap="round" opacity="0.82"/>
             <path d="M 1060 365 C 1125 350, 1185 375, 1255 360" fill="none" stroke="#6E9FB0" stroke-width="3" stroke-linecap="round" opacity="0.82"/>
 
-            <!-- Mountain Ranges (Alps, Caucasus, Tyanshan, Himalayas) -->
             <g fill="#C9B387" stroke="#8C734B" stroke-width="1.1" opacity="0.85">
-              <!-- Alps -->
               <polygon points="215,320 227,298 239,320"/><polygon points="236,322 250,295 264,322"/>
-              <!-- Himalayas -->
               <polygon points="900,475 918,442 936,475"/><polygon points="928,482 950,444 972,482"/><polygon points="962,485 984,450 1006,485"/>
-              <!-- Tyanshan -->
               <polygon points="905,315 920,288 935,315"/><polygon points="930,320 948,290 966,320"/>
             </g>
             <text x="955" y="498" text-anchor="middle" font-family="Cinzel, serif" font-size="9" font-weight="700" fill="#785E37" letter-spacing="2">HIMOLAY</text>
 
-            <!-- Turon Heartland Subtle Highlight Halo -->
             <ellipse cx="755" cy="368" rx="145" ry="96" fill="#FDE68A" opacity="0.16" stroke="#B45309" stroke-width="1.2" stroke-dasharray="6 4"/>
             <text x="755" y="264" text-anchor="middle" font-family="Cinzel, serif" font-size="11" font-weight="800" fill="#92400E" letter-spacing="3">TURON MARKAZI</text>
 
-            <!-- Compass Rose -->
             <g transform="translate(86, 678)" opacity="0.86">
               <circle cx="0" cy="0" r="24" fill="#FAF4E4" stroke="#9C8152" stroke-width="1.2"/>
               <polygon points="0,-20 4,-4 0,-7 -4,-4" fill="#92400E"/>
@@ -289,11 +261,8 @@
               <text x="0" y="33" text-anchor="middle" font-family="Cinzel, serif" font-size="8" font-weight="700" fill="#785E37">J</text>
             </g>
 
-            <!-- Dynamic Silk Road & Imperial Routes -->
             <g id="mapRoutesLayer"></g>
-            <!-- Dynamic 26 Cities -->
             <g id="mapCitiesLayer"></g>
-            <!-- Dynamic Live March Animation Layer (3-band) -->
             <g id="mapMarchLayer"></g>
           </svg>
           </div>
@@ -522,23 +491,17 @@ const SECTIONS = [
 ];
 
 // 14 Historic Cities with realistic defense ratings so army strength matters!
-// 26 Historic Cities: 10 Turon Heartland + 16 World & Silk Road Powers!
 const CITIES_TEMPLATE = [
-  // YEVROPA & O'RTA YER (6)
   { id: 'london', name: "London", title: "Britaniya Imperiyasi", x: 108, y: 178, baseDef: 420, bonusText: "+1 Manjaniq", reward: { inf: 170, cat: 1 }, isBoss: false, neighbors: ['parij', 'berlin'] },
   { id: 'parij', name: "Parij", title: "Fransiya Poytaxti", x: 162, y: 274, baseDef: 400, bonusText: "+50 Otliq", reward: { inf: 160, cav: 50 }, isBoss: false, neighbors: ['london', 'berlin', 'rim'] },
   { id: 'berlin', name: "Berlin", title: "Germaniya Qal'asi", x: 268, y: 214, baseDef: 440, bonusText: "+1 Manjaniq", reward: { inf: 170, cat: 1 }, isBoss: false, neighbors: ['london', 'parij', 'rim', 'moskva'] },
   { id: 'rim', name: "Rim", title: "Abadiy Shahar (Boss)", x: 256, y: 392, baseDef: 620, bonusText: "+1 Jangovar Fil!", reward: { inf: 200, ele: 1 }, isBoss: true, neighbors: ['parij', 'berlin', 'afina', 'qohira'] },
   { id: 'afina', name: "Afina", title: "Ellada Akademiyasi", x: 344, y: 432, baseDef: 310, bonusText: "+65 Kamondor", reward: { inf: 150, arc: 65 }, isBoss: false, neighbors: ['rim', 'istanbul', 'qohira'] },
   { id: 'moskva', name: "Moskva", title: "Shimoliy Qal'a", x: 472, y: 164, baseDef: 460, bonusText: "+55 Otliq", reward: { inf: 175, cav: 55 }, isBoss: false, neighbors: ['berlin', 'istanbul', 'urganch', 'otror'] },
-
-  // YAQIN SHARQ & AFRIKA (4)
   { id: 'istanbul', name: "Istanbul", title: "Konstantinopol (Boss)", x: 408, y: 404, baseDef: 640, bonusText: "+1 Jangovar Fil!", reward: { inf: 210, ele: 1 }, isBoss: true, neighbors: ['afina', 'moskva', 'bagdod', 'qohira'] },
   { id: 'qohira', name: "Qohira", title: "Nil & Piramidalar", x: 362, y: 554, baseDef: 360, bonusText: "+60 Kamondor", reward: { inf: 155, arc: 60 }, isBoss: false, neighbors: ['rim', 'afina', 'istanbul', 'bagdod'] },
   { id: 'bagdod', name: "Bag'dod", title: "Bayt ul-Hikma", x: 492, y: 492, baseDef: 380, bonusText: "+1 Manjaniq", reward: { inf: 160, cat: 1 }, isBoss: false, neighbors: ['istanbul', 'qohira', 'marv'] },
   { id: 'marv', name: "Marv", title: "Xuroson Durdonasi", x: 622, y: 434, baseDef: 260, bonusText: "+60 Kamondor", reward: { inf: 130, arc: 60 }, isBoss: false, neighbors: ['bagdod', 'xiva', 'buxoro', 'hirot'] },
-
-  // TURON MARKAZI (10)
   { id: 'urganch', name: "Urganch", title: "Xorazm Darvozasi", x: 642, y: 326, baseDef: 220, bonusText: "+35 Otliq", reward: { inf: 120, cav: 35 }, isBoss: false, neighbors: ['moskva', 'xiva', 'buxoro', 'otror'] },
   { id: 'xiva', name: "Xiva", title: "Ichan Qal'a Qo'rg'oni", x: 622, y: 376, baseDef: 240, bonusText: "+1 Manjaniq", reward: { inf: 130, cat: 1 }, isBoss: false, neighbors: ['urganch', 'buxoro', 'marv'] },
   { id: 'buxoro', name: "Buxoro", title: "Sharif Ilm Markazi", x: 696, y: 386, baseDef: 280, bonusText: "+40 Otliq", reward: { inf: 150, cav: 40 }, isBoss: false, neighbors: ['urganch', 'xiva', 'marv', 'samarqand', 'termiz'] },
@@ -549,8 +512,6 @@ const CITIES_TEMPLATE = [
   { id: 'toshkent', name: "Toshkent", title: "Shosh Savdo Chorrahasi", x: 804, y: 320, baseDef: 290, bonusText: "+60 Kamondor", reward: { inf: 150, arc: 60 }, isBoss: false, neighbors: ['otror', 'samarqand', 'qoqon'] },
   { id: 'qoqon', name: "Qo'qon", title: "Farg'ona Qalqoni", x: 846, y: 356, baseDef: 260, bonusText: "+40 Otliq", reward: { inf: 140, cav: 40 }, isBoss: false, neighbors: ['toshkent', 'samarqand', 'andijon'] },
   { id: 'andijon', name: "Andijon", title: "Bobur Mirzo Yurti", x: 892, y: 344, baseDef: 390, bonusText: "+1 Jangovar Fil!", reward: { inf: 165, ele: 1 }, isBoss: false, neighbors: ['qoqon', 'qoshgar'] },
-
-  // JANUBIY & SHARQIY OSIYO (6)
   { id: 'hirot', name: "Hirot", title: "Navoiy & Boyqaro Yurti", x: 678, y: 506, baseDef: 350, bonusText: "+55 Kamondor", reward: { inf: 155, arc: 55 }, isBoss: false, neighbors: ['marv', 'termiz', 'balx'] },
   { id: 'balx', name: "Balx", title: "Fil Darvozasi (Boss)", x: 774, y: 520, baseDef: 640, bonusText: "+1 Jangovar Fil!", reward: { inf: 190, ele: 1 }, isBoss: true, neighbors: ['termiz', 'hirot', 'dehli'] },
   { id: 'dehli', name: "Dehli", title: "Boburiylar Poytaxti (Boss)", x: 924, y: 562, baseDef: 700, bonusText: "+2 Jangovar Fil!", reward: { inf: 220, ele: 2 }, isBoss: true, neighbors: ['balx', 'qoshgar'] },
@@ -575,7 +536,7 @@ const UNIT_SVG = {
   ele: `<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18v-5a6 6 0 0 1 12 0v5"/><path d="M17 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2"/><path d="M9 18v-3h4v3"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M5 13c-1.5 0-2.5 1-2.5 2.5"/></svg>`
 };
 
-const STORAGE_KEY = 'turon_empire_v3';
+const STORAGE_KEY = 'turon_empire_v4';
 
 function createDefaultState() {
   const cities = {};
@@ -1726,11 +1687,7 @@ function answerDuel(responderId, choiceIdx, broadcastResult = false) {
     broadcastRoomEvent({
       type: 'LIVE_DUEL_RESULT',
       duelId: activeBattle.duelId,
-      winnerId,
-      loserId,
-      statusMsg,
-      lostInf,
-      notes,
+      winnerId, loserId, statusMsg, lostInf, notes,
       correctOption: q.options[q.answer],
       explain: q.explain
     });
@@ -2179,36 +2136,329 @@ function saveCustomQuestion() {
   errEl.classList.add('hidden');
   state.customQuestions.push({ section: sec, tag: "Do'stlar Savoli", q: qText, options: opts, answer: ans, explain: exp });
   saveState();
-  
-// ==================== MAP ZOOM / PAN CONTROLS ====================
-let mapZoom = 1.0;
-function applyMapZoom() {
-  const wrap = document.getElementById('mapZoomWrapper');
-  const lbl = document.getElementById('mapZoomLabel');
-  if (wrap) wrap.style.transform = `scale(${mapZoom})`;
-  if (lbl) lbl.textContent = `${Math.round(mapZoom * 100)}%`;
+  initControls();
+  closeAddQuestionModal();
+  playSfx('win');
+  ['newQText', 'newOpt0', 'newOpt1', 'newOpt2', 'newOpt3', 'newQExplain'].forEach(id => document.getElementById(id).value = '');
 }
-function zoomMap(delta) {
-  mapZoom = Math.max(0.75, Math.min(2.0, +(mapZoom + delta).toFixed(2)));
-  applyMapZoom();
-  playSfx('click');
+
+// ==================== VICTORY & RESET ====================
+function checkCampaignVictory() {
+  const winner = state.players.find(p => getPlayerCitiesCount(p.id) >= 14);
+  if (!winner) return;
+  const th = EMPIRE_THEMES[winner.id];
+  document.getElementById('victoryModal').classList.remove('hidden');
+  document.getElementById('victoryModalContent').innerHTML = `
+    <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-white font-display font-extrabold text-2xl" style="background:${th.color}">★</div>
+    <h2 class="font-display font-extrabold text-2xl text-stone-900">BUYUK SARKARDA!</h2>
+    <p class="text-sm font-semibold text-stone-700"><strong>${escapeHtml(winner.name)}</strong> 14 ta shaharni egallab, Turon imperiyasini birlashtirdi! (${getArmyPower(winner.army).toLocaleString()} quvvat, ${winner.army.ele} ta Jangovar Fil)</p>
+    <div class="flex gap-2 pt-2">
+      <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Davom etish</button>
+      <button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-amber-600 border-b-amber-800 text-white font-bold text-xs">Yangi Yurish</button>
+    </div>
+  `;
 }
-function resetMapZoom() {
-  mapZoom = 1.0;
-  applyMapZoom();
-  playSfx('click');
+
+function confirmResetCampaign() {
+  const m = document.getElementById('victoryModal');
+  m.classList.remove('hidden');
+  document.getElementById('victoryModalContent').innerHTML = `
+    <h2 class="font-display font-extrabold text-xl text-stone-900">Yangi Yurish Boshlaysizmi?</h2>
+    <p class="text-xs sm:text-sm font-medium text-stone-600 leading-relaxed">Shaharlar va qo'shinlar boshlang'ich holatga qaytadi. Ismlaringiz va qo'shgan savollaringiz saqlanib qoladi.</p>
+    <div class="flex gap-2 pt-2">
+      <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Bekor qilish</button>
+      <button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-rose-700 border-b-rose-900 text-white font-bold text-xs">Ha, Qayta Boshlash</button>
+    </div>
+  `;
 }
-function focusTuronCenter() {
-  const vp = document.getElementById('mapScrollViewport');
-  mapZoom = 1.35;
-  applyMapZoom();
-  if (vp) {
-    vp.scrollTo({ left: Math.max(0, (vp.scrollWidth * 0.42)), top: Math.max(0, (vp.scrollHeight * 0.28)), behavior: 'smooth' });
+
+function resetCampaign() {
+  const savedCustom = state.customQuestions || [];
+  const savedNames = state.players.map(p => p.name);
+  state = createDefaultState();
+  state.customQuestions = savedCustom;
+  savedNames.forEach((n, i) => state.players[i].name = n);
+  saveState();
+  document.getElementById('victoryModal').classList.add('hidden');
+  switchTab('map');
+}
+
+
+// ==================== 2-3 DEVICE CLOUD MULTIPLAYER (CLOUDFLARE D1 SYNC) ====================
+const ROOM_API_BASE = 'https://kimyolab-bot.muhammadalizokirov03.workers.dev/api/turon/room';
+let mp = { active: false, isHost: false, code: null, mySeat: 0, version: 0, seats: [0], pollTimer: null, lastDuelKey: null };
+
+function openRoomModal() {
+  document.getElementById('roomModal').classList.remove('hidden');
+  updateRoomUI();
+}
+function closeRoomModal() {
+  document.getElementById('roomModal').classList.add('hidden');
+}
+
+function updateRoomUI(customMsg = null) {
+  const btn = document.getElementById('roomBtn');
+  const statusBox = document.getElementById('roomStatusBox');
+  const setup = document.getElementById('roomSetupControls');
+  const active = document.getElementById('roomActiveControls');
+  const codeDisp = document.getElementById('activeRoomCodeDisplay');
+  const peersCount = document.getElementById('roomPeersCount');
+
+  if (mp.active) {
+    btn.textContent = `Xona: ${mp.code}`;
+    btn.className = 'btn-tactile px-3 py-1.5 rounded-xl bg-emerald-600 border border-emerald-700 border-b-emerald-900 text-white text-xs font-extrabold';
+    setup.classList.add('hidden');
+    active.classList.remove('hidden');
+    codeDisp.textContent = mp.code;
+    const cnt = Array.isArray(mp.seats) ? mp.seats.length : 1;
+    peersCount.textContent = `Ulangan sarkardalar: ${cnt}/3 (${state.players[mp.mySeat].name})`;
+    statusBox.innerHTML = customMsg || (mp.isHost
+      ? `Siz <strong>Xona egasisiz (1-Sarkarda)</strong>. 4G/Wi-Fi va Telegram’da barqaror sinxron ishlaydi.`
+      : `Siz <strong>${escapeHtml(state.players[mp.mySeat].name)}</strong> sifatida <strong>${mp.code}</strong> xonasiga ulandingiz.`);
+  } else {
+    btn.textContent = 'Onlayn Xona';
+    btn.className = 'btn-tactile px-3 py-1.5 rounded-xl bg-emerald-700 border border-emerald-800 border-b-emerald-950 text-white text-xs font-bold hover:bg-emerald-800';
+    setup.classList.remove('hidden');
+    active.classList.add('hidden');
+    statusBox.innerHTML = customMsg || `Hozir: <strong>Yakka qurilma rejimi</strong> (bitta telefonda 3 kishi).`;
   }
+}
+
+function getSyncStateObj() {
+  return {
+    currentTurn: state.currentTurn,
+    selectedCityId: state.selectedCityId,
+    sectionFilter: state.sectionFilter,
+    players: state.players,
+    cities: state.cities,
+    chronicle: state.chronicle,
+    mistakes: state.mistakes,
+    sectionStats: state.sectionStats,
+    customQuestions: state.customQuestions
+  };
+}
+
+function applySyncPayload(incoming) {
+  if (!incoming || !incoming.players || !incoming.cities) return;
+  state.currentTurn = incoming.currentTurn;
+  state.selectedCityId = incoming.selectedCityId;
+  state.sectionFilter = incoming.sectionFilter;
+  state.players = incoming.players;
+  state.cities = incoming.cities;
+  state.chronicle = incoming.chronicle || state.chronicle;
+  state.mistakes = incoming.mistakes || state.mistakes;
+  state.sectionStats = incoming.sectionStats || state.sectionStats;
+  state.customQuestions = incoming.customQuestions || state.customQuestions;
+  saveState(true);
+  renderHeaderControls();
+  if (state.activeTab === 'map') renderMapView();
+  else if (state.activeTab === 'recruit') { renderEmpireStrip(); renderRecruitArmyCards(); }
+  else if (state.activeTab === 'academy') renderAcademyView();
+  else renderEmpireStrip();
+}
+
+async function broadcastRoomState() {
+  if (!mp.active || !mp.code) return;
+  try {
+    const res = await fetch(ROOM_API_BASE + '/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: mp.code, state: getSyncStateObj() })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.version) {
+      mp.version = Math.max(mp.version, Number(data.version));
+      if (data.seats) { mp.seats = data.seats; updateRoomUI(); }
+    }
+  } catch (e) {}
+}
+
+async function broadcastRoomEvent(payload) {
+  if (!mp.active || !mp.code) return;
+  try {
+    const res = await fetch(ROOM_API_BASE + '/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: mp.code, duel: payload, state: getSyncStateObj() })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.version) {
+      mp.version = Math.max(mp.version, Number(data.version));
+    }
+  } catch (e) {}
+}
+
+function startRoomPolling() {
+  if (mp.pollTimer) clearInterval(mp.pollTimer);
+  mp.pollTimer = setInterval(async () => {
+    if (!mp.active || !mp.code) return;
+    try {
+      const res = await fetch(ROOM_API_BASE + '?code=' + encodeURIComponent(mp.code) + '&since=' + mp.version);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok || !data.changed) return;
+      mp.version = Number(data.version || mp.version);
+      if (Array.isArray(data.seats)) { mp.seats = data.seats; updateRoomUI(); }
+      if (data.state && data.state.players) applySyncPayload(data.state);
+      if (data.duel && data.duel.type) {
+        const dKey = `${data.duel.type}_${data.duel.duelId || ''}_${data.duel.winnerId ?? ''}_${data.duel.responderId ?? ''}`;
+        if (dKey !== mp.lastDuelKey) {
+          mp.lastDuelKey = dKey;
+          if (data.duel.type === 'LIVE_DUEL_START') {
+            if (!activeBattle || activeBattle.duelId !== data.duel.duelId) handleIncomingLiveDuelStart(data.duel);
+          } else if (data.duel.type === 'LIVE_DUEL_ANSWER') {
+            if (mp.isHost && activeBattle && !activeBattle.resolved && activeBattle.duelId === data.duel.duelId) {
+              answerDuel(data.duel.responderId, data.duel.choiceIdx, true);
+            }
+          } else if (data.duel.type === 'LIVE_DUEL_RESULT') {
+            handleIncomingLiveDuelResult(data.duel);
+          }
+        }
+      }
+    } catch (e) {}
+  }, 1200);
+}
+
+async function hostOnlineRoom() {
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  updateRoomUI('Xona yaratilmoqda...');
+  try {
+    const res = await fetch(ROOM_API_BASE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, state: getSyncStateObj() })
+    });
+    const data = await res.json();
+    if (!data || !data.ok) {
+      updateRoomUI(`<span class="text-rose-700">Xona ochishda xatolik: ${escapeHtml((data && data.error) || 'server javob bermadi')}</span>`);
+      return;
+    }
+    mp = { active: true, isHost: true, code: data.code, mySeat: 0, version: Number(data.version || 1), seats: data.seats || [0], pollTimer: null, lastDuelKey: null };
+    playSfx('win');
+    updateRoomUI();
+    startRoomPolling();
+  } catch (e) {
+    updateRoomUI('<span class="text-rose-700">Internet aloqasi uzildi yoki Canvas oynasida bloklangan. Telegram bot orqali ochib ulaning.</span>');
+  }
+}
+
+async function joinOnlineRoom() {
+  const rawCode = (document.getElementById('joinRoomCodeInput').value || '').replace(/\D/g, '').trim();
+  const seat = Number(document.getElementById('joinSeatSelect').value || 1);
+  if (rawCode.length < 4) {
+    updateRoomUI('<span class="text-rose-700">Iltimos, 4 xonali xona kodini kiriting!</span>');
+    return;
+  }
+  updateRoomUI(`<strong>${rawCode}</strong> xonasiga ulanilmoqda...`);
+  try {
+    const res = await fetch(ROOM_API_BASE + '/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: rawCode, seat })
+    });
+    const data = await res.json();
+    if (!data || !data.ok) {
+      updateRoomUI(`<span class="text-rose-700">${escapeHtml((data && data.error) || 'Xona topilmadi. Kodni tekshiring.')}</span>`);
+      return;
+    }
+    mp = { active: true, isHost: false, code: data.code, mySeat: seat, version: Number(data.version || 1), seats: data.seats || [0, seat], pollTimer: null, lastDuelKey: null };
+    if (data.state && data.state.players) applySyncPayload(data.state);
+    playSfx('win');
+    updateRoomUI();
+    startRoomPolling();
+  } catch (e) {
+    updateRoomUI('<span class="text-rose-700">Ulanishda xatolik yuz berdi. Internetni tekshiring.</span>');
+  }
+}
+
+function copyRoomCode() {
+  if (!mp.code) return;
+  try { navigator.clipboard.writeText(mp.code); } catch (e) {}
+  updateRoomUI(`<strong>${mp.code}</strong> kodi nusxalandi! Do'stlaringizga yuboring.`);
+}
+
+function leaveOnlineRoom() {
+  if (mp.pollTimer) clearInterval(mp.pollTimer);
+  mp = { active: false, isHost: false, code: null, mySeat: 0, version: 0, seats: [0], pollTimer: null, lastDuelKey: null };
+  updateRoomUI();
+}
+
+// ==================== MAP ZOOM / PAN + PINCH-TO-ZOOM (REAL LAYOUT RESIZE) ====================
+let mapZoom = 1.0;
+const BASE_MAP_WIDTH = 760;
+
+function applyMapZoom(centerRatioX = null, centerRatioY = null) {
+  const wrap = document.getElementById('mapZoomWrapper');
+  const vp = document.getElementById('mapScrollViewport');
+  const lbl = document.getElementById('mapZoomLabel');
+  if (!wrap) return;
+  const newW = Math.round(BASE_MAP_WIDTH * mapZoom);
+  wrap.style.width = `${newW}px`;
+  wrap.style.minWidth = `${newW}px`;
+  if (lbl) lbl.textContent = `${Math.round(mapZoom * 100)}%`;
+  if (vp && centerRatioX !== null && centerRatioY !== null) {
+    requestAnimationFrame(() => {
+      vp.scrollLeft = Math.max(0, newW * centerRatioX - vp.clientWidth / 2);
+      vp.scrollTop = Math.max(0, (newW * (760 / 1440)) * centerRatioY - vp.clientHeight / 2);
+    });
+  }
+}
+
+function zoomMap(delta) {
+  const vp = document.getElementById('mapScrollViewport');
+  const wrap = document.getElementById('mapZoomWrapper');
+  let rx = 0.52, ry = 0.48;
+  if (vp && wrap && wrap.offsetWidth > 0 && wrap.offsetHeight > 0) {
+    rx = (vp.scrollLeft + vp.clientWidth / 2) / wrap.offsetWidth;
+    ry = (vp.scrollTop + vp.clientHeight / 2) / wrap.offsetHeight;
+  }
+  mapZoom = Math.max(0.55, Math.min(2.2, +(mapZoom + delta).toFixed(2)));
+  applyMapZoom(rx, ry);
   playSfx('click');
 }
 
-// ==================== 3-BAND: LIVE MAP MARCH ANIMATION ====================
+function resetMapZoom() {
+  mapZoom = 1.0;
+  applyMapZoom(0.52, 0.48);
+  playSfx('click');
+}
+
+function focusTuronCenter() {
+  mapZoom = 1.45;
+  applyMapZoom(0.52, 0.48);
+  playSfx('click');
+}
+
+(function bindMapPinchZoom() {
+  const vp = document.getElementById('mapScrollViewport');
+  if (!vp) return;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1.0;
+  vp.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length === 2) {
+      pinchStartDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      pinchStartZoom = mapZoom;
+    }
+  }, { passive: true });
+  vp.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length === 2 && pinchStartDist > 10) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const nextZ = Math.max(0.55, Math.min(2.2, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
+      if (Math.abs(nextZ - mapZoom) >= 0.04) {
+        mapZoom = nextZ;
+        applyMapZoom();
+      }
+    }
+  }, { passive: true });
+})();
+
+// ==================== 3-BAND: AUTO-SCROLLING LIVE MAP MARCH ANIMATION ====================
 let marchInProgress = false;
 function findNearestOwnedCity(playerId, targetCity) {
   let best = null;
@@ -2226,6 +2476,8 @@ function launchMarchAndAction(targetCityId, onArrive) {
   if (marchInProgress) return;
   const target = CITIES_TEMPLATE.find(c => c.id === targetCityId);
   const layer = document.getElementById('mapMarchLayer');
+  const vp = document.getElementById('mapScrollViewport');
+  const wrap = document.getElementById('mapZoomWrapper');
   if (!target || !layer) { onArrive(); return; }
 
   const attacker = state.players[state.currentTurn];
@@ -2235,9 +2487,23 @@ function launchMarchAndAction(targetCityId, onArrive) {
   marchInProgress = true;
   const th = EMPIRE_THEMES[attacker.id];
   const hasEle = attacker.army.ele > 0;
+
+  if (vp) {
+    try { vp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    if (wrap && wrap.offsetWidth > 0) {
+      const midX = ((fromCity.x + target.x) / 2) / 1440;
+      const midY = ((fromCity.y + target.y) / 2) / 760;
+      vp.scrollTo({
+        left: Math.max(0, wrap.offsetWidth * midX - vp.clientWidth / 2),
+        top: Math.max(0, wrap.offsetHeight * midY - vp.clientHeight / 2),
+        behavior: 'smooth'
+      });
+    }
+  }
+
   playSfx(hasEle ? 'elephant' : 'march');
 
-  const duration = 700;
+  const duration = 1200;
   const startTs = performance.now();
 
   function frame(now) {
@@ -2245,15 +2511,24 @@ function launchMarchAndAction(targetCityId, onArrive) {
     const t = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
     const cx = fromCity.x + (target.x - fromCity.x) * t;
     const cy = fromCity.y + (target.y - fromCity.y) * t;
+    const pulseR = 26 + Math.sin(rawT * Math.PI * 6) * 5;
 
     layer.innerHTML = `
-      <line x1="${fromCity.x}" y1="${fromCity.y}" x2="${target.x}" y2="${target.y}" stroke="${th.color}" stroke-width="3.5" stroke-dasharray="8 6" opacity="0.85"/>
-      <line x1="${fromCity.x}" y1="${fromCity.y}" x2="${cx}" y2="${cy}" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="${fromCity.x}" y1="${fromCity.y}" x2="${target.x}" y2="${target.y}" stroke="${th.color}" stroke-width="5" stroke-dasharray="10 7" opacity="0.75"/>
+      <line x1="${fromCity.x}" y1="${fromCity.y}" x2="${cx}" y2="${cy}" stroke="#D97706" stroke-width="6.5" stroke-linecap="round"/>
       <g transform="translate(${cx}, ${cy})">
-        <circle cx="0" cy="0" r="15" fill="${th.color}" stroke="#FFFDF7" stroke-width="2.5"/>
-        <text x="0" y="4" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#FFFDF7">${hasEle ? 'FIL' : 'OT'}</text>
+        <circle cx="0" cy="0" r="${pulseR}" fill="${th.color}" opacity="0.22"/>
+        <circle cx="0" cy="0" r="22" fill="${th.color}" stroke="#FFFDF7" stroke-width="3.5"/>
+        <text x="0" y="5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#FFFDF7">${hasEle ? 'FIL' : 'OT'}</text>
       </g>
-      ${rawT > 0.85 ? `<circle cx="${target.x}" cy="${target.y}" r="${18 + (rawT - 0.85) * 140}" fill="none" stroke="#D97706" stroke-width="3" opacity="${1 - (rawT - 0.85) / 0.15}"/>` : ''}
+      <g transform="translate(${cx}, ${cy - 34})">
+        <rect x="-78" y="-13" width="156" height="24" rx="12" fill="#1E1B18" opacity="0.9"/>
+        <text x="0" y="3" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#FEF3C7">${escapeHtml(attacker.name)} → ${escapeHtml(target.name)}</text>
+      </g>
+      ${rawT > 0.78 ? `
+        <circle cx="${target.x}" cy="${target.y}" r="${20 + (rawT - 0.78) * 200}" fill="none" stroke="#DC2626" stroke-width="4.5" opacity="${1 - (rawT - 0.78) / 0.22}"/>
+        <circle cx="${target.x}" cy="${target.y}" r="${12 + (rawT - 0.78) * 120}" fill="none" stroke="#D97706" stroke-width="3.5" opacity="${1 - (rawT - 0.78) / 0.22}"/>
+      ` : ''}
     `;
 
     if (rawT < 1) {
@@ -2263,22 +2538,13 @@ function launchMarchAndAction(targetCityId, onArrive) {
         layer.innerHTML = '';
         marchInProgress = false;
         onArrive();
-      }, 120);
+      }, 220);
     }
   }
   requestAnimationFrame(frame);
 }
 
 // ==================== 1-BAND: MULTI-DEVICE LIVE DUEL SYNC HELPERS ====================
-function broadcastRoomEvent(payload) {
-  if (!mp.active) return;
-  if (mp.isHost) {
-    mp.conns.forEach(c => { if (c.open) try { c.send(payload); } catch(e) {} });
-  } else if (mp.hostConn && mp.hostConn.open) {
-    try { mp.hostConn.send(payload); } catch(e) {}
-  }
-}
-
 function handleIncomingLiveDuelStart(msg) {
   const city = CITIES_TEMPLATE.find(x => x.id === msg.cityId);
   if (!city) return;
@@ -2348,253 +2614,6 @@ try {
     }
   }
 } catch(e) {}
-
-initControls();
-  closeAddQuestionModal();
-  playSfx('win');
-  ['newQText', 'newOpt0', 'newOpt1', 'newOpt2', 'newOpt3', 'newQExplain'].forEach(id => document.getElementById(id).value = '');
-}
-
-// ==================== VICTORY & RESET ====================
-function checkCampaignVictory() {
-  const winner = state.players.find(p => getPlayerCitiesCount(p.id) >= 8);
-  if (!winner) return;
-  const th = EMPIRE_THEMES[winner.id];
-  document.getElementById('victoryModal').classList.remove('hidden');
-  document.getElementById('victoryModalContent').innerHTML = `
-    <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-white font-display font-extrabold text-2xl" style="background:${th.color}">★</div>
-    <h2 class="font-display font-extrabold text-2xl text-stone-900">BUYUK SARKARDA!</h2>
-    <p class="text-sm font-semibold text-stone-700"><strong>${escapeHtml(winner.name)}</strong> 8 ta shaharni egallab, Turon imperiyasini birlashtirdi! (${getArmyPower(winner.army).toLocaleString()} quvvat, ${winner.army.ele} ta Jangovar Fil)</p>
-    <div class="flex gap-2 pt-2">
-      <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Davom etish</button>
-      <button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-amber-600 border-b-amber-800 text-white font-bold text-xs">Yangi Yurish</button>
-    </div>
-  `;
-}
-
-function confirmResetCampaign() {
-  const m = document.getElementById('victoryModal');
-  m.classList.remove('hidden');
-  document.getElementById('victoryModalContent').innerHTML = `
-    <h2 class="font-display font-extrabold text-xl text-stone-900">Yangi Yurish Boshlaysizmi?</h2>
-    <p class="text-xs sm:text-sm font-medium text-stone-600 leading-relaxed">Shaharlar va qo'shinlar boshlang'ich holatga qaytadi. Ismlaringiz va qo'shgan savollaringiz saqlanib qoladi.</p>
-    <div class="flex gap-2 pt-2">
-      <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Bekor qilish</button>
-      <button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-rose-700 border-b-rose-900 text-white font-bold text-xs">Ha, Qayta Boshlash</button>
-    </div>
-  `;
-}
-
-function resetCampaign() {
-  const savedCustom = state.customQuestions || [];
-  const savedNames = state.players.map(p => p.name);
-  state = createDefaultState();
-  state.customQuestions = savedCustom;
-  savedNames.forEach((n, i) => state.players[i].name = n);
-  saveState();
-  document.getElementById('victoryModal').classList.add('hidden');
-  switchTab('map');
-}
-
-
-// ==================== 2-3 DEVICE LIVE MULTIPLAYER (PEERJS WEBRTC) ====================
-let mp = { active: false, isHost: false, code: null, peer: null, conns: [], hostConn: null, mySeat: 0 };
-
-function openRoomModal() {
-  document.getElementById('roomModal').classList.remove('hidden');
-  updateRoomUI();
-}
-function closeRoomModal() {
-  document.getElementById('roomModal').classList.add('hidden');
-}
-
-function updateRoomUI(customMsg = null) {
-  const btn = document.getElementById('roomBtn');
-  const statusBox = document.getElementById('roomStatusBox');
-  const setup = document.getElementById('roomSetupControls');
-  const active = document.getElementById('roomActiveControls');
-  const codeDisp = document.getElementById('activeRoomCodeDisplay');
-  const peersCount = document.getElementById('roomPeersCount');
-
-  if (mp.active) {
-    btn.textContent = `Xona: ${mp.code}`;
-    btn.className = 'btn-tactile px-3 py-1.5 rounded-xl bg-emerald-600 border border-emerald-700 border-b-emerald-900 text-white text-xs font-extrabold';
-    setup.classList.add('hidden');
-    active.classList.remove('hidden');
-    codeDisp.textContent = mp.code;
-    const totalConnected = mp.isHost ? (1 + mp.conns.filter(c => c.open).length) : (mp.hostConn && mp.hostConn.open ? 'Ulandi' : 'Ulanmoqda...');
-    peersCount.textContent = mp.isHost ? `Ulangan qurilmalar: ${totalConnected}/3` : `Holat: ${totalConnected} (${state.players[mp.mySeat].name})`;
-    statusBox.innerHTML = customMsg || (mp.isHost
-      ? `Siz <strong>Xona egasisiz (1-Sarkarda)</strong>. Barcha o'zgarishlar do'stlaringiz ekranida jonli ko'rinadi.`
-      : `Siz <strong>${escapeHtml(state.players[mp.mySeat].name)}</strong> sifatida <strong>${mp.code}</strong> xonasiga ulandingiz.`);
-  } else {
-    btn.textContent = 'Onlayn Xona';
-    btn.className = 'btn-tactile px-3 py-1.5 rounded-xl bg-emerald-700 border border-emerald-800 border-b-emerald-950 text-white text-xs font-bold hover:bg-emerald-800';
-    setup.classList.remove('hidden');
-    active.classList.add('hidden');
-    statusBox.innerHTML = customMsg || `Hozir: <strong>Yakka qurilma rejimi</strong> (bitta telefonda 3 kishi).`;
-  }
-}
-
-function getSyncPayload() {
-  return {
-    type: 'SYNC_STATE',
-    state: {
-      currentTurn: state.currentTurn,
-      selectedCityId: state.selectedCityId,
-      sectionFilter: state.sectionFilter,
-      players: state.players,
-      cities: state.cities,
-      chronicle: state.chronicle,
-      mistakes: state.mistakes,
-      sectionStats: state.sectionStats,
-      customQuestions: state.customQuestions
-    }
-  };
-}
-
-function applySyncPayload(incoming) {
-  if (!incoming || !incoming.players || !incoming.cities) return;
-  state.currentTurn = incoming.currentTurn;
-  state.selectedCityId = incoming.selectedCityId;
-  state.sectionFilter = incoming.sectionFilter;
-  state.players = incoming.players;
-  state.cities = incoming.cities;
-  state.chronicle = incoming.chronicle || state.chronicle;
-  state.mistakes = incoming.mistakes || state.mistakes;
-  state.sectionStats = incoming.sectionStats || state.sectionStats;
-  state.customQuestions = incoming.customQuestions || state.customQuestions;
-  saveState(true);
-  renderHeaderControls();
-  if (state.activeTab === 'map') renderMapView();
-  else if (state.activeTab === 'recruit') { renderEmpireStrip(); renderRecruitArmyCards(); }
-  else if (state.activeTab === 'academy') renderAcademyView();
-  else renderEmpireStrip();
-}
-
-function broadcastRoomState() {
-  if (!mp.active) return;
-  const payload = getSyncPayload();
-  if (mp.isHost) {
-    mp.conns.forEach(c => { if (c.open) try { c.send(payload); } catch(e) {} });
-  } else if (mp.hostConn && mp.hostConn.open) {
-    try { mp.hostConn.send(payload); } catch(e) {}
-  }
-}
-
-function hostOnlineRoom() {
-  if (typeof Peer === 'undefined') {
-    updateRoomUI('<span class="text-rose-700">PeerJS yuklanmadi — internet aloqasini tekshiring.</span>');
-    return;
-  }
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  const peerId = `turon-empire-room-${code}`;
-  updateRoomUI('Xona yaratilmoqda...');
-  try {
-    const peerOpts = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
-    const peer = new Peer(peerId, peerOpts);
-    mp = { active: true, isHost: true, code, peer, conns: [], hostConn: null, mySeat: 0 };
-    peer.on('open', () => {
-      playSfx('win');
-      updateRoomUI();
-    });
-    peer.on('connection', conn => {
-      mp.conns.push(conn);
-      conn.on('open', () => {
-        playSfx('click');
-        conn.send(getSyncPayload());
-        updateRoomUI();
-      });
-      conn.on('data', msg => {
-        if (!msg || !msg.type) return;
-        if (msg.type === 'SYNC_STATE') {
-          applySyncPayload(msg.state);
-          mp.conns.forEach(other => {
-            if (other !== conn && other.open) try { other.send(msg); } catch(e) {}
-          });
-        } else if (msg.type === 'LIVE_DUEL_START') {
-          handleIncomingLiveDuelStart(msg);
-          mp.conns.forEach(other => {
-            if (other !== conn && other.open) try { other.send(msg); } catch(e) {}
-          });
-        } else if (msg.type === 'LIVE_DUEL_ANSWER') {
-          if (activeBattle && !activeBattle.resolved && activeBattle.duelId === msg.duelId) {
-            answerDuel(msg.responderId, msg.choiceIdx, true);
-          }
-        }
-      });
-      conn.on('close', () => {
-        mp.conns = mp.conns.filter(c => c !== conn);
-        updateRoomUI();
-      });
-    });
-    peer.on('error', err => {
-      updateRoomUI(`<span class="text-rose-700">Aloqa xatosi: ${escapeHtml(err.type || 'ulanib bolmadi')}. Qayta urinib ko'ring.</span>`);
-    });
-  } catch (e) {
-    updateRoomUI('<span class="text-rose-700">Canvas ko\'rish oynasida onlayn aloqa cheklangan. 2–3 qurilmada o\'ynash uchun ilovani brauzerda (GitHub Pages havolasida) oching!</span>');
-  }
-}
-
-function joinOnlineRoom() {
-  if (typeof Peer === 'undefined') {
-    updateRoomUI('<span class="text-rose-700">PeerJS yuklanmadi — internet aloqasini tekshiring.</span>');
-    return;
-  }
-  const rawCode = (document.getElementById('joinRoomCodeInput').value || '').replace(/\D/g, '').trim();
-  const seat = Number(document.getElementById('joinSeatSelect').value || 1);
-  if (rawCode.length < 4) {
-    updateRoomUI('<span class="text-rose-700">Iltimos, 4 xonali xona kodini kiriting!</span>');
-    return;
-  }
-  updateRoomUI(`<strong>${rawCode}</strong> xonasiga ulanilmoqda...`);
-  try {
-    const peerOpts = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
-    const peer = new Peer(peerOpts);
-    mp = { active: true, isHost: false, code: rawCode, peer, conns: [], hostConn: null, mySeat: seat };
-    peer.on('open', () => {
-      const conn = peer.connect(`turon-empire-room-${rawCode}`, { reliable: true });
-      mp.hostConn = conn;
-      conn.on('open', () => {
-        playSfx('win');
-        updateRoomUI();
-      });
-      conn.on('data', msg => {
-        if (!msg || !msg.type) return;
-        if (msg.type === 'SYNC_STATE') {
-          applySyncPayload(msg.state);
-        } else if (msg.type === 'LIVE_DUEL_START') {
-          handleIncomingLiveDuelStart(msg);
-        } else if (msg.type === 'LIVE_DUEL_RESULT') {
-          handleIncomingLiveDuelResult(msg);
-        }
-      });
-      conn.on('close', () => {
-        mp.active = false;
-        updateRoomUI('<span class="text-rose-700">Xona bilan aloqa uzildi.</span>');
-      });
-    });
-    peer.on('error', err => {
-      mp.active = false;
-      updateRoomUI(`<span class="text-rose-700">Xona topilmadi yoki aloqa uzildi (${escapeHtml(err.type || '')}). Kodni tekshiring.</span>`);
-    });
-  } catch (e) {
-    mp.active = false;
-    updateRoomUI('<span class="text-rose-700">Canvas ko\'rish oynasida onlayn aloqa cheklangan. Ilovani brauzerda (GitHub Pages havolasida) ochib ulaning!</span>');
-  }
-}
-
-function copyRoomCode() {
-  if (!mp.code) return;
-  try { navigator.clipboard.writeText(mp.code); } catch(e) {}
-  updateRoomUI(`<strong>${mp.code}</strong> kodi nusxalandi! Do'stlaringizga yuboring.`);
-}
-
-function leaveOnlineRoom() {
-  try { if (mp.peer) mp.peer.destroy(); } catch(e) {}
-  mp = { active: false, isHost: false, code: null, peer: null, conns: [], hostConn: null, mySeat: 0 };
-  updateRoomUI();
-}
 
 initControls();
 switchTab(state.activeTab || 'map');
