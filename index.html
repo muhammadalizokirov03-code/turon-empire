@@ -1037,10 +1037,10 @@ function renderCityInspector() {
       </div>`;
       buttonsHtml = `
         <div class="space-y-2">
-          <button onclick="instantCrushCity('${c.id}')" class="btn-tactile w-full py-3 rounded-2xl bg-emerald-700 border-b-emerald-900 text-white font-extrabold text-sm hover:bg-emerald-800">
+          <button onclick="launchMarchAndAction('${c.id}', () => instantCrushCity('${c.id}'))" class="btn-tactile w-full py-3 rounded-2xl bg-emerald-700 border-b-emerald-900 text-white font-extrabold text-sm hover:bg-emerald-800">
             Qo'shin Bilan Darhol Bosib Olish! (Savolsiz)
           </button>
-          <button onclick="openCityBattle('${c.id}', 'conquer', 1)" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-100 border border-amber-400 border-b-amber-600 text-amber-950 font-bold text-xs hover:bg-amber-200">
+          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 1))" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-100 border border-amber-400 border-b-amber-600 text-amber-950 font-bold text-xs hover:bg-amber-200">
             Yoki 1 ta savol yechib qo'shimcha o'lja bilan egallash
           </button>
         </div>
@@ -1056,7 +1056,7 @@ function renderCityInspector() {
               Manjaniq Ishlatish (-1 Manjaniq → 1 ta Savol!)
             </button>
           ` : ''}
-          <button onclick="openCityBattle('${c.id}', 'conquer', 2)" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm hover:bg-rose-800">
+          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 2))" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm hover:bg-rose-800">
             Tavakkal Qamal (2 ta Savol Ketma-ket)
           </button>
         </div>
@@ -1066,7 +1066,7 @@ function renderCityInspector() {
         Teng kuch! Sizning qo'shiningiz (${myPower}) qal'ani (${defPower}) <strong>1 ta savol</strong> bilan egallashga tayyor.
       </div>`;
       buttonsHtml = `
-        <button onclick="openCityBattle('${c.id}', 'conquer', 1)" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm hover:bg-amber-700">
+        <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 1))" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm hover:bg-amber-700">
           Shaharni Egallash (1 ta Savol)
         </button>
       `;
@@ -1100,11 +1100,11 @@ function renderCityInspector() {
 
     buttonsHtml = `
       <div class="space-y-2">
-        <button onclick="openCityBattle('${c.id}', 'duel', 1)" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm hover:bg-rose-800">
+        <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'duel', 1))" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm hover:bg-rose-800">
           1v1 Sarkarda Jangi (${escapeHtml(ownerPlayer.name)}ga Hujum!)
         </button>
         ${hasCavalryRaid ? `
-          <button onclick="openCityBattle('${c.id}', 'raid', 1)" class="btn-tactile w-full py-2.5 rounded-2xl bg-orange-100 border border-orange-400 border-b-orange-600 text-orange-950 font-extrabold text-xs hover:bg-orange-200">
+          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'raid', 1))" class="btn-tactile w-full py-2.5 rounded-2xl bg-orange-100 border border-orange-400 border-b-orange-600 text-orange-950 font-extrabold text-xs hover:bg-orange-200">
             Otliqlar Reydi (1 savol → Raqibdan 100 Navkar tortib olish!)
           </button>
         ` : ''}
