@@ -665,6 +665,22 @@ function getFilteredQuestions() {
   return filtered.length ? filtered : all;
 }
 
+function shuffleQuestionOptions(qObj) {
+  if (!qObj || !Array.isArray(qObj.options) || qObj.options.length < 2) return qObj;
+  const indexed = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.answer }));
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = indexed[i];
+    indexed[i] = indexed[j];
+    indexed[j] = tmp;
+  }
+  return {
+    ...qObj,
+    options: indexed.map(item => item.text),
+    answer: indexed.findIndex(item => item.isCorrect)
+  };
+}
+
 let usedQIndices = new Set();
 function pickRandomQuestion() {
   const pool = getFilteredQuestions();
@@ -676,7 +692,7 @@ function pickRandomQuestion() {
     tries++;
   }
   usedQIndices.add(idx);
-  return pool[idx];
+  return shuffleQuestionOptions(pool[idx]);
 }
 
 function getArmyPower(army) {
@@ -1998,6 +2014,7 @@ function answerRecruitQuestion(choiceIdx) {
   const toast = document.getElementById('recruitRewardToast');
   toast.classList.remove('hidden');
   if (isCorrect) {
+    p.recruitWrongStreak = 0;
     const { notes, elephantUnlocked } = awardTroopsForAnswer(p, elapsedSec);
     toast.innerHTML = `
       <div class="animate-reward p-3.5 rounded-2xl ${elephantUnlocked ? 'bg-amber-100 border-2 border-amber-500' : 'bg-emerald-50 border border-emerald-300'} flex flex-wrap items-center justify-between gap-2">
@@ -2012,11 +2029,23 @@ function answerRecruitQuestion(choiceIdx) {
   } else {
     const lost = penalizeWrongAnswer(p);
     recordMistake(q, p.name);
-    toast.innerHTML = `
-      <div class="animate-reward p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900">
-        Noto'g'ri javob! -${lost} Navkar yo'qotildi, seriya nollashdi. Savol Xatolar Jurnaliga saqlandi.
-      </div>
-    `;
+    p.recruitWrongStreak = (p.recruitWrongStreak || 0) + 1;
+    if (p.recruitWrongStreak >= 3) {
+      p.army = { inf: 0, arc: 0, cav: 0, cat: 0, ele: 0 };
+      p.recruitWrongStreak = 0;
+      addChronicle(`${p.name} qo'shin yig'ishda ketma-ket 3 ta xato qildi — butun qo'shin 0 ga tushdi!`, '#B91C1C');
+      toast.innerHTML = `
+        <div class="animate-reward p-3.5 rounded-2xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-extrabold text-rose-950">
+          KETMA-KET 3 TA XATO! Butun qo'shiningiz (Navkar, Kamondor, Otliq, Manjaniq va Fillar) 0 ga tushdi!
+        </div>
+      `;
+    } else {
+      toast.innerHTML = `
+        <div class="animate-reward p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900">
+          Noto'g'ri javob! -${lost} Navkar yo'qotildi, seriya nollashdi. <span class="text-rose-700 font-extrabold">Ketma-ket xato: ${p.recruitWrongStreak}/3</span> (3/3 bo'lsa butun qo'shin 0 ga tushadi!).
+        </div>
+      `;
+    }
   }
 
   saveState();
@@ -2453,10 +2482,12 @@ function getSyncStateObj() {
 
 function applySyncPayload(incoming) {
   if (!incoming || !incoming.players || !incoming.cities) return;
+  const prevSectionFilter = state.sectionFilter;
   state.currentTurn = mp.active ? mp.mySeat : incoming.currentTurn;
   if (mp.active) state.recruitPlayerId = mp.mySeat;
   state.selectedCityId = incoming.selectedCityId;
   state.sectionFilter = incoming.sectionFilter;
+  if (prevSectionFilter !== state.sectionFilter) usedQIndices.clear();
   state.players = incoming.players;
   state.cities = incoming.cities;
   state.chronicle = incoming.chronicle || state.chronicle;
@@ -2466,7 +2497,7 @@ function applySyncPayload(incoming) {
   saveState(true);
   renderHeaderControls();
   if (state.activeTab === 'map') renderMapView();
-  else if (state.activeTab === 'recruit') { renderEmpireStrip(); renderRecruitArmyCards(); }
+  else if (state.activeTab === 'recruit') { renderEmpireStrip(); renderRecruitArmyCards(); if (prevSectionFilter !== state.sectionFilter) loadRecruitQuestion(); }
   else if (state.activeTab === 'academy') renderAcademyView();
   else renderEmpireStrip();
 }
