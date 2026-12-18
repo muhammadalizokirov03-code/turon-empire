@@ -101,7 +101,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="font-display font-extrabold text-base sm:text-lg tracking-wide text-stone-900 leading-none">TURON EMPIRE</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Jahon v5</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Jahon v6 • Iqtisod</span>
         </div>
         <p class="text-[11px] font-medium text-stone-600 mt-0.5">Tarixiy Strategiya • <span id="totalQCount">423</span> ta Milliy Sertifikat savoli</p>
       </div>
@@ -150,6 +150,7 @@
   <section id="view-map" class="space-y-4">
     <!-- Active Commander Turn & Tactical Army Strip -->
     <div id="activeArmyBanner" class="card-paper rounded-2xl p-3.5 sm:p-4"></div>
+    <div id="historicalEventBanner" class="hidden rounded-2xl p-3 sm:p-3.5 border-2 shadow-sm transition-all"></div>
 
     <!-- Main Map + Selected Province Inspector -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -161,7 +162,7 @@
             <p class="text-[11px] text-amber-900/80 font-medium">Qo'shiningiz qancha kuchli bo'lsa, qal'alarni shuncha oson egallaysiz — 2x kuch bilan hatto savolsiz bosib olish mumkin!</p>
           </div>
           <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold bg-[#FAF4E4] text-amber-950 px-2.5 py-1 rounded-full border border-[#D4C29A]">
-            26 ta Shahar • Jahon Xaritasi
+            36 ta Shahar • Imperiya Xaritasi
           </span>
         </div>
 
@@ -261,6 +262,7 @@
               <text x="0" y="33" text-anchor="middle" font-family="Cinzel, serif" font-size="8" font-weight="700" fill="#785E37">J</text>
             </g>
 
+            <g id="mapTerritoriesLayer"></g>
             <g id="mapRoutesLayer"></g>
             <g id="mapCitiesLayer"></g>
             <g id="mapMarchLayer"></g>
@@ -492,32 +494,65 @@ const SECTIONS = [
 
 // 14 Historic Cities with realistic defense ratings so army strength matters!
 const CITIES_TEMPLATE = [
-  { id: 'london', name: "London", title: "Britaniya Imperiyasi", x: 108, y: 178, baseDef: 420, bonusText: "+1 Manjaniq", reward: { inf: 170, cat: 1 }, isBoss: false, neighbors: ['parij', 'berlin'] },
-  { id: 'parij', name: "Parij", title: "Fransiya Poytaxti", x: 162, y: 274, baseDef: 400, bonusText: "+50 Otliq", reward: { inf: 160, cav: 50 }, isBoss: false, neighbors: ['london', 'berlin', 'rim'] },
-  { id: 'berlin', name: "Berlin", title: "Germaniya Qal'asi", x: 268, y: 214, baseDef: 440, bonusText: "+1 Manjaniq", reward: { inf: 170, cat: 1 }, isBoss: false, neighbors: ['london', 'parij', 'rim', 'moskva'] },
-  { id: 'rim', name: "Rim", title: "Abadiy Shahar (Boss)", x: 256, y: 392, baseDef: 620, bonusText: "+1 Jangovar Fil!", reward: { inf: 200, ele: 1 }, isBoss: true, neighbors: ['parij', 'berlin', 'afina', 'qohira'] },
-  { id: 'afina', name: "Afina", title: "Ellada Akademiyasi", x: 344, y: 432, baseDef: 310, bonusText: "+65 Kamondor", reward: { inf: 150, arc: 65 }, isBoss: false, neighbors: ['rim', 'istanbul', 'qohira'] },
-  { id: 'moskva', name: "Moskva", title: "Shimoliy Qal'a", x: 472, y: 164, baseDef: 460, bonusText: "+55 Otliq", reward: { inf: 175, cav: 55 }, isBoss: false, neighbors: ['berlin', 'istanbul', 'urganch', 'otror'] },
-  { id: 'istanbul', name: "Istanbul", title: "Konstantinopol (Boss)", x: 408, y: 404, baseDef: 640, bonusText: "+1 Jangovar Fil!", reward: { inf: 210, ele: 1 }, isBoss: true, neighbors: ['afina', 'moskva', 'bagdod', 'qohira'] },
-  { id: 'qohira', name: "Qohira", title: "Nil & Piramidalar", x: 362, y: 554, baseDef: 360, bonusText: "+60 Kamondor", reward: { inf: 155, arc: 60 }, isBoss: false, neighbors: ['rim', 'afina', 'istanbul', 'bagdod'] },
-  { id: 'bagdod', name: "Bag'dod", title: "Bayt ul-Hikma", x: 492, y: 492, baseDef: 380, bonusText: "+1 Manjaniq", reward: { inf: 160, cat: 1 }, isBoss: false, neighbors: ['istanbul', 'qohira', 'marv'] },
-  { id: 'marv', name: "Marv", title: "Xuroson Durdonasi", x: 622, y: 434, baseDef: 260, bonusText: "+60 Kamondor", reward: { inf: 130, arc: 60 }, isBoss: false, neighbors: ['bagdod', 'xiva', 'buxoro', 'hirot'] },
-  { id: 'urganch', name: "Urganch", title: "Xorazm Darvozasi", x: 642, y: 326, baseDef: 220, bonusText: "+35 Otliq", reward: { inf: 120, cav: 35 }, isBoss: false, neighbors: ['moskva', 'xiva', 'buxoro', 'otror'] },
-  { id: 'xiva', name: "Xiva", title: "Ichan Qal'a Qo'rg'oni", x: 622, y: 376, baseDef: 240, bonusText: "+1 Manjaniq", reward: { inf: 130, cat: 1 }, isBoss: false, neighbors: ['urganch', 'buxoro', 'marv'] },
-  { id: 'buxoro', name: "Buxoro", title: "Sharif Ilm Markazi", x: 696, y: 386, baseDef: 280, bonusText: "+40 Otliq", reward: { inf: 150, cav: 40 }, isBoss: false, neighbors: ['urganch', 'xiva', 'marv', 'samarqand', 'termiz'] },
-  { id: 'otror', name: "O'tror", title: "Sirdaryo Qal'asi", x: 742, y: 294, baseDef: 310, bonusText: "+1 Manjaniq", reward: { inf: 145, cat: 1 }, isBoss: false, neighbors: ['moskva', 'urganch', 'toshkent', 'samarqand'] },
-  { id: 'samarqand', name: "Samarqand", title: "Oltin Poytaxt (Boss)", x: 762, y: 374, baseDef: 760, bonusText: "+2 Jangovar Fil!", reward: { inf: 240, ele: 2 }, isBoss: true, neighbors: ['buxoro', 'otror', 'toshkent', 'qoqon', 'shahrisabz'] },
-  { id: 'shahrisabz', name: "Shahrisabz", title: "Kesh • Amir Temur Yurti", x: 762, y: 422, baseDef: 330, bonusText: "+45 Otliq", reward: { inf: 150, cav: 45 }, isBoss: false, neighbors: ['samarqand', 'termiz'] },
-  { id: 'termiz', name: "Termiz", title: "Amudaryo Kechuvi", x: 748, y: 468, baseDef: 300, bonusText: "+1 Manjaniq", reward: { inf: 140, cat: 1 }, isBoss: false, neighbors: ['buxoro', 'shahrisabz', 'balx', 'hirot'] },
-  { id: 'toshkent', name: "Toshkent", title: "Shosh Savdo Chorrahasi", x: 804, y: 320, baseDef: 290, bonusText: "+60 Kamondor", reward: { inf: 150, arc: 60 }, isBoss: false, neighbors: ['otror', 'samarqand', 'qoqon'] },
-  { id: 'qoqon', name: "Qo'qon", title: "Farg'ona Qalqoni", x: 846, y: 356, baseDef: 260, bonusText: "+40 Otliq", reward: { inf: 140, cav: 40 }, isBoss: false, neighbors: ['toshkent', 'samarqand', 'andijon'] },
-  { id: 'andijon', name: "Andijon", title: "Bobur Mirzo Yurti", x: 892, y: 344, baseDef: 390, bonusText: "+1 Jangovar Fil!", reward: { inf: 165, ele: 1 }, isBoss: false, neighbors: ['qoqon', 'qoshgar'] },
-  { id: 'hirot', name: "Hirot", title: "Navoiy & Boyqaro Yurti", x: 678, y: 506, baseDef: 350, bonusText: "+55 Kamondor", reward: { inf: 155, arc: 55 }, isBoss: false, neighbors: ['marv', 'termiz', 'balx'] },
-  { id: 'balx', name: "Balx", title: "Fil Darvozasi (Boss)", x: 774, y: 520, baseDef: 640, bonusText: "+1 Jangovar Fil!", reward: { inf: 190, ele: 1 }, isBoss: true, neighbors: ['termiz', 'hirot', 'dehli'] },
-  { id: 'dehli', name: "Dehli", title: "Boburiylar Poytaxti (Boss)", x: 924, y: 562, baseDef: 700, bonusText: "+2 Jangovar Fil!", reward: { inf: 220, ele: 2 }, isBoss: true, neighbors: ['balx', 'qoshgar'] },
-  { id: 'qoshgar', name: "Qoshg'ar", title: "Ipak Yo'li Chorrahasi", x: 998, y: 354, baseDef: 340, bonusText: "+50 Otliq", reward: { inf: 150, cav: 50 }, isBoss: false, neighbors: ['andijon', 'dehli', 'pekin'] },
-  { id: 'pekin', name: "Pekin", title: "Buyuk Devor (Boss)", x: 1212, y: 326, baseDef: 720, bonusText: "+2 Jangovar Fil!", reward: { inf: 230, ele: 2 }, isBoss: true, neighbors: ['qoshgar', 'kioto'] },
-  { id: 'kioto', name: "Kioto", title: "Samuraylar Qal'asi", x: 1362, y: 376, baseDef: 480, bonusText: "+65 Kamondor", reward: { inf: 185, arc: 65 }, isBoss: false, neighbors: ['pekin'] }
+  { id: 'madrid', name: "Madrid", title: "Andalusiya & Ispaniya", x: 74, y: 368, baseDef: 360, bonusText: "+120 Tanga", reward: { inf: 145, gold: 120 }, isBoss: false, neighbors: ['parij', 'rim'] },
+  { id: 'london', name: "London", title: "Britaniya Imperiyasi", x: 108, y: 178, baseDef: 420, bonusText: "+1 Manjaniq", reward: { inf: 170, cat: 1, gold: 100 }, isBoss: false, neighbors: ['parij', 'berlin'] },
+  { id: 'parij', name: "Parij", title: "Fransiya Poytaxti", x: 162, y: 274, baseDef: 400, bonusText: "+50 Otliq", reward: { inf: 160, cav: 50, gold: 100 }, isBoss: false, neighbors: ['madrid', 'london', 'berlin', 'vena', 'rim'] },
+  { id: 'berlin', name: "Berlin", title: "Germaniya Qal'asi", x: 268, y: 204, baseDef: 440, bonusText: "+1 Manjaniq", reward: { inf: 170, cat: 1, gold: 100 }, isBoss: false, neighbors: ['london', 'parij', 'vena', 'kiyev', 'moskva'] },
+  { id: 'vena', name: "Vena", title: "Markaziy Yevropa Qalqoni", x: 292, y: 294, baseDef: 370, bonusText: "+55 Kamondor", reward: { inf: 150, arc: 55, gold: 90 }, isBoss: false, neighbors: ['parij', 'berlin', 'rim', 'kiyev', 'istanbul'] },
+  { id: 'kiyev', name: "Kiyev", title: "Dnepr Savdo Markazi", x: 392, y: 238, baseDef: 350, bonusText: "+45 Otliq", reward: { inf: 145, cav: 45, gold: 90 }, isBoss: false, neighbors: ['berlin', 'vena', 'moskva', 'istanbul'] },
+  { id: 'rim', name: "Rim", title: "Abadiy Shahar (Boss)", x: 244, y: 396, baseDef: 620, bonusText: "+1 Fil & +180 Tanga", reward: { inf: 200, ele: 1, gold: 180 }, isBoss: true, neighbors: ['madrid', 'parij', 'vena', 'afina', 'iskandariya'] },
+  { id: 'afina', name: "Afina", title: "Ellada Akademiyasi", x: 334, y: 434, baseDef: 310, bonusText: "+65 Kamondor", reward: { inf: 150, arc: 65, gold: 80 }, isBoss: false, neighbors: ['rim', 'istanbul', 'iskandariya'] },
+  { id: 'moskva', name: "Moskva", title: "Shimoliy Qal'a", x: 472, y: 156, baseDef: 460, bonusText: "+55 Otliq", reward: { inf: 175, cav: 55, gold: 110 }, isBoss: false, neighbors: ['berlin', 'kiyev', 'urganch', 'otror'] },
+  { id: 'istanbul', name: "Istanbul", title: "Konstantinopol (Boss)", x: 412, y: 398, baseDef: 640, bonusText: "+1 Fil & +200 Tanga", reward: { inf: 210, ele: 1, gold: 200 }, isBoss: true, neighbors: ['vena', 'kiyev', 'afina', 'damashq', 'bagdod'] },
+  { id: 'iskandariya', name: "Iskandariya", title: "Qadimgi Kutubxona", x: 306, y: 548, baseDef: 340, bonusText: "+130 Tanga", reward: { inf: 145, gold: 130 }, isBoss: false, neighbors: ['rim', 'afina', 'qohira'] },
+  { id: 'qohira', name: "Qohira", title: "Nil & Piramidalar", x: 374, y: 584, baseDef: 360, bonusText: "+60 Kamondor", reward: { inf: 155, arc: 60, gold: 100 }, isBoss: false, neighbors: ['iskandariya', 'damashq', 'makka'] },
+  { id: 'damashq', name: "Damashq", title: "Shom & Po'lat Qilichlar", x: 444, y: 486, baseDef: 350, bonusText: "+50 Otliq", reward: { inf: 150, cav: 50, gold: 95 }, isBoss: false, neighbors: ['istanbul', 'qohira', 'bagdod', 'makka'] },
+  { id: 'makka', name: "Makka", title: "Karvon Yo'llari Markazi", x: 462, y: 616, baseDef: 390, bonusText: "+160 Tanga", reward: { inf: 155, gold: 160 }, isBoss: false, neighbors: ['qohira', 'damashq', 'bagdod'] },
+  { id: 'bagdod', name: "Bag'dod", title: "Bayt ul-Hikma", x: 512, y: 506, baseDef: 380, bonusText: "+1 Manjaniq", reward: { inf: 160, cat: 1, gold: 120 }, isBoss: false, neighbors: ['istanbul', 'damashq', 'makka', 'nishapur'] },
+  { id: 'nishapur', name: "Nishopur", title: "Xuroson Darvozasi", x: 586, y: 472, baseDef: 300, bonusText: "+50 Kamondor", reward: { inf: 140, arc: 50, gold: 85 }, isBoss: false, neighbors: ['bagdod', 'marv', 'hirot'] },
+  { id: 'marv', name: "Marv", title: "Xuroson Durdonasi", x: 626, y: 424, baseDef: 260, bonusText: "+60 Kamondor", reward: { inf: 130, arc: 60, gold: 85 }, isBoss: false, neighbors: ['nishapur', 'xiva', 'buxoro', 'hirot'] },
+  { id: 'urganch', name: "Urganch", title: "Xorazm Darvozasi", x: 642, y: 318, baseDef: 220, bonusText: "+35 Otliq", reward: { inf: 120, cav: 35, gold: 75 }, isBoss: false, neighbors: ['moskva', 'xiva', 'buxoro', 'otror'] },
+  { id: 'xiva', name: "Xiva", title: "Ichan Qal'a Qo'rg'oni", x: 618, y: 372, baseDef: 240, bonusText: "+1 Manjaniq", reward: { inf: 130, cat: 1, gold: 80 }, isBoss: false, neighbors: ['urganch', 'buxoro', 'marv'] },
+  { id: 'buxoro', name: "Buxoro", title: "Sharif Ilm Markazi", x: 696, y: 382, baseDef: 280, bonusText: "+40 Otliq", reward: { inf: 150, cav: 40, gold: 90 }, isBoss: false, neighbors: ['urganch', 'xiva', 'marv', 'samarqand', 'termiz'] },
+  { id: 'otror', name: "O'tror", title: "Sirdaryo Qal'asi", x: 742, y: 284, baseDef: 310, bonusText: "+1 Manjaniq", reward: { inf: 145, cat: 1, gold: 85 }, isBoss: false, neighbors: ['moskva', 'urganch', 'toshkent', 'bolosogun'] },
+  { id: 'bolosogun', name: "Bolosog'un", title: "Qoraxoniylar Poytaxti", x: 868, y: 266, baseDef: 340, bonusText: "+50 Otliq", reward: { inf: 150, cav: 50, gold: 95 }, isBoss: false, neighbors: ['otror', 'toshkent', 'qoshgar'] },
+  { id: 'samarqand', name: "Samarqand", title: "Oltin Poytaxt (Boss)", x: 762, y: 372, baseDef: 760, bonusText: "+2 Fil & +250 Tanga", reward: { inf: 240, ele: 2, gold: 250 }, isBoss: true, neighbors: ['buxoro', 'toshkent', 'qoqon', 'shahrisabz'] },
+  { id: 'shahrisabz', name: "Shahrisabz", title: "Kesh • Amir Temur Yurti", x: 762, y: 422, baseDef: 330, bonusText: "+45 Otliq", reward: { inf: 150, cav: 45, gold: 90 }, isBoss: false, neighbors: ['samarqand', 'termiz'] },
+  { id: 'termiz', name: "Termiz", title: "Amudaryo Kechuvi", x: 748, y: 468, baseDef: 300, bonusText: "+1 Manjaniq", reward: { inf: 140, cat: 1, gold: 85 }, isBoss: false, neighbors: ['buxoro', 'shahrisabz', 'balx', 'hirot'] },
+  { id: 'toshkent', name: "Toshkent", title: "Shosh Savdo Chorrahasi", x: 804, y: 318, baseDef: 290, bonusText: "+60 Kamondor", reward: { inf: 150, arc: 60, gold: 95 }, isBoss: false, neighbors: ['otror', 'bolosogun', 'samarqand', 'qoqon'] },
+  { id: 'qoqon', name: "Qo'qon", title: "Farg'ona Qalqoni", x: 846, y: 356, baseDef: 260, bonusText: "+40 Otliq", reward: { inf: 140, cav: 40, gold: 85 }, isBoss: false, neighbors: ['toshkent', 'samarqand', 'andijon'] },
+  { id: 'andijon', name: "Andijon", title: "Bobur Mirzo Yurti", x: 896, y: 344, baseDef: 390, bonusText: "+1 Jangovar Fil!", reward: { inf: 165, ele: 1, gold: 100 }, isBoss: false, neighbors: ['qoqon', 'qoshgar'] },
+  { id: 'hirot', name: "Hirot", title: "Navoiy & Boyqaro Yurti", x: 678, y: 506, baseDef: 350, bonusText: "+55 Kamondor", reward: { inf: 155, arc: 55, gold: 100 }, isBoss: false, neighbors: ['nishapur', 'marv', 'termiz', 'balx'] },
+  { id: 'balx', name: "Balx", title: "Fil Darvozasi (Boss)", x: 774, y: 520, baseDef: 640, bonusText: "+1 Fil & +180 Tanga", reward: { inf: 190, ele: 1, gold: 180 }, isBoss: true, neighbors: ['termiz', 'hirot', 'kabul'] },
+  { id: 'kabul', name: "Kobul", title: "Hindukush Darvozasi", x: 838, y: 548, baseDef: 360, bonusText: "+50 Otliq", reward: { inf: 155, cav: 50, gold: 95 }, isBoss: false, neighbors: ['balx', 'dehli'] },
+  { id: 'dehli', name: "Dehli", title: "Boburiylar Poytaxti (Boss)", x: 936, y: 582, baseDef: 700, bonusText: "+2 Fil & +240 Tanga", reward: { inf: 220, ele: 2, gold: 240 }, isBoss: true, neighbors: ['kabul', 'qoshgar'] },
+  { id: 'qoshgar', name: "Qoshg'ar", title: "Ipak Yo'li Chorrahasi", x: 998, y: 354, baseDef: 340, bonusText: "+50 Otliq", reward: { inf: 150, cav: 50, gold: 110 }, isBoss: false, neighbors: ['bolosogun', 'andijon', 'dehli', 'pekin'] },
+  { id: 'pekin', name: "Pekin", title: "Buyuk Devor (Boss)", x: 1206, y: 304, baseDef: 720, bonusText: "+2 Fil & +250 Tanga", reward: { inf: 230, ele: 2, gold: 250 }, isBoss: true, neighbors: ['qoshgar', 'nankin', 'kioto'] },
+  { id: 'nankin', name: "Nankin", title: "Janubiy Ipak Markazi", x: 1218, y: 422, baseDef: 410, bonusText: "+160 Tanga", reward: { inf: 170, gold: 160 }, isBoss: false, neighbors: ['pekin', 'kioto'] },
+  { id: 'kioto', name: "Kioto", title: "Samuraylar Qal'asi", x: 1362, y: 376, baseDef: 480, bonusText: "+65 Kamondor", reward: { inf: 185, arc: 65, gold: 130 }, isBoss: false, neighbors: ['pekin', 'nankin'] }
+];
+
+const HISTORICAL_WARLORDS = [
+  { id: 'temur', name: "Amir Temur", title: "Sohibqiron", cost: 320, aidCost: 110, desc: "Hujum quvvati +15% • Sulh bonusi: +180 Navkar, +30 Otliq", bonusType: 'atk', reward: { inf: 180, cav: 30 }, aid: { inf: 120, gold: 0 } },
+  { id: 'jaloliddin', name: "Jaloliddin Manguberdi", title: "Xorazm Sheri", cost: 280, aidCost: 100, desc: "Tezkor otliqlar • Sulh bonusi: +100 Navkar, +50 Otliq", bonusType: 'cav', reward: { inf: 100, cav: 50 }, aid: { inf: 60, cav: 25 } },
+  { id: 'salohiddin', name: "Salohiddin Ayyubiy", title: "Adolatli Sulton", cost: 260, aidCost: 95, desc: "Qal'a mudofaasi +15% • Sulh bonusi: +70 Kamondor, +1 Manjaniq", bonusType: 'def', reward: { arc: 70, cat: 1 }, aid: { arc: 45, inf: 50 } },
+  { id: 'chingiz', name: "Chingizxon", title: "Dasht Hukmdori", cost: 350, aidCost: 120, desc: "Yalpi bosqin • Sulh bonusi: +120 Navkar, +80 Otliq", bonusType: 'atk', reward: { inf: 120, cav: 80 }, aid: { cav: 40, inf: 80 } },
+  { id: 'iskandar', name: "Iskandar Zulqarnayn", title: "Makedoniya", cost: 420, aidCost: 140, desc: "Imperiya fillari • Sulh bonusi: +150 Navkar, +1 Jangovar Fil", bonusType: 'ele', reward: { inf: 150, ele: 1 }, aid: { inf: 140, arc: 30 } }
+];
+
+const TACTICS_LIST = [
+  { id: 'tolgama', name: "To'lg'ama", short: "Hujum +20%", desc: "Hujum paytida qo'shin quvvati 20% kuchli hisoblanadi." },
+  { id: 'devor', name: "Qal'a Devori", short: "Mudofaa +20%", desc: "Shaharlaringiz mudofaasi +20% kuchayadi, xatoda yo'qotish kamayadi." },
+  { id: 'pistirma', name: "Tungi Pistirma", short: "50/50 bekor", desc: "1v1 duelda raqibning 2x kuchdan keladigan 50/50 yordamini bekor qiladi." },
+  { id: 'karvon', name: "Savdo Karvoni", short: "Tanga 2x", desc: "Har to'g'ri javob va shahar solig'idan keladigan tanga daromadi 2 baravar!" }
+];
+
+const MARKET_ITEMS = [
+  { id: 'inf', name: "+100 Navkar", cost: 120, desc: "Garnizon va asosiy piyoda kuch" },
+  { id: 'arc', name: "+40 Kamondor", cost: 160, desc: "80+ Kamondor = Qal'a qalqoni" },
+  { id: 'cav', name: "+25 Otliq", cost: 200, desc: "40+ Otliq = Raqibga reyd" },
+  { id: 'cat', name: "+1 Manjaniq", cost: 280, desc: "Qiyin qamalni 2 savolga tushiradi" },
+  { id: 'ele', name: "+1 Jangovar Fil", cost: 450, desc: "50/50 + raqibni 2.5s ushlab turish" }
 ];
 
 const EMPIRE_THEMES = [
@@ -554,10 +589,13 @@ function createDefaultState() {
     selectedCityId: 'samarqand',
     soundOn: true,
     players: [
-      { id: 0, name: "Sarkarda 1", army: { inf: 120, arc: 20, cav: 10, cat: 0, ele: 0 }, streak: 0, correct: 0, wrong: 0 },
-      { id: 1, name: "Sarkarda 2", army: { inf: 120, arc: 20, cav: 10, cat: 0, ele: 0 }, streak: 0, correct: 0, wrong: 0 },
-      { id: 2, name: "Sarkarda 3", army: { inf: 120, arc: 20, cav: 10, cat: 0, ele: 0 }, streak: 0, correct: 0, wrong: 0 }
+      { id: 0, name: "Sarkarda 1", army: { inf: 120, arc: 20, cav: 10, cat: 0, ele: 0 }, gold: 300, allies: [], tactic: 'tolgama', streak: 0, correct: 0, wrong: 0 },
+      { id: 1, name: "Sarkarda 2", army: { inf: 120, arc: 20, cav: 10, cat: 0, ele: 0 }, gold: 300, allies: [], tactic: 'tolgama', streak: 0, correct: 0, wrong: 0 },
+      { id: 2, name: "Sarkarda 3", army: { inf: 120, arc: 20, cav: 10, cat: 0, ele: 0 }, gold: 300, allies: [], tactic: 'tolgama', streak: 0, correct: 0, wrong: 0 }
     ],
+    treaties: [],
+    actionCount: 0,
+    lastEvent: null,
     cities: cities,
     customQuestions: [],
     mistakes: [],
@@ -569,13 +607,28 @@ function createDefaultState() {
   };
 }
 
+function ensureStateUpgraded(s) {
+  if (!s || !s.players || !s.cities) return createDefaultState();
+  CITIES_TEMPLATE.forEach(c => {
+    if (!s.cities[c.id]) s.cities[c.id] = { owner: null, garrison: c.baseDef, elephants: c.isBoss ? 1 : 0 };
+  });
+  s.players.forEach(p => {
+    if (typeof p.gold !== 'number') p.gold = 300;
+    if (!Array.isArray(p.allies)) p.allies = [];
+    if (!p.tactic) p.tactic = 'tolgama';
+  });
+  if (!Array.isArray(s.treaties)) s.treaties = [];
+  if (typeof s.actionCount !== 'number') s.actionCount = 0;
+  return s;
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.players || parsed.players.length !== 3 || !parsed.cities) return createDefaultState();
-    return parsed;
+    return ensureStateUpgraded(parsed);
   } catch (e) {
     return createDefaultState();
   }
@@ -695,17 +748,41 @@ function pickRandomQuestion() {
   return shuffleQuestionOptions(pool[idx]);
 }
 
-function getArmyPower(army) {
-  return (army.inf || 0) * UNIT_POWER.inf +
+function getArmyPower(army, playerObj = null) {
+  let base = (army.inf || 0) * UNIT_POWER.inf +
          (army.arc || 0) * UNIT_POWER.arc +
          (army.cav || 0) * UNIT_POWER.cav +
          (army.cat || 0) * UNIT_POWER.cat +
          (army.ele || 0) * UNIT_POWER.ele;
+  if (playerObj) {
+    if (playerObj.tactic === 'tolgama') base = Math.round(base * 1.2);
+    if (Array.isArray(playerObj.allies) && (playerObj.allies.includes('temur') || playerObj.allies.includes('chingiz'))) {
+      base = Math.round(base * 1.15);
+    }
+  }
+  return base;
+}
+
+function getPlayerTaxIncome(playerId) {
+  let tax = 0;
+  CITIES_TEMPLATE.forEach(c => {
+    const st = state.cities[c.id];
+    if (st && st.owner === playerId) tax += c.isBoss ? 25 : 15;
+  });
+  const p = state.players[playerId];
+  if (p && p.tactic === 'karvon') tax *= 2;
+  return tax;
 }
 
 function getCityDefensePower(cityId) {
   const st = state.cities[cityId];
-  return (st.garrison || 0) + (st.elephants || 0) * 250;
+  let def = (st.garrison || 0) + (st.elephants || 0) * 250;
+  if (st.owner !== null) {
+    const owner = state.players[st.owner];
+    if (owner && owner.tactic === 'devor') def = Math.round(def * 1.2);
+    if (owner && Array.isArray(owner.allies) && owner.allies.includes('salohiddin')) def = Math.round(def * 1.15);
+  }
+  return def;
 }
 
 function getPlayerCitiesCount(pid) {
@@ -764,15 +841,20 @@ function awardTroopsForAnswer(player, elapsedSec, extraReward = null) {
   player.army.cav += gains.cav;
   player.army.cat += gains.cat;
   player.army.ele += gains.ele;
+  const baseGold = (player.tactic === 'karvon' ? 70 : 35) + getPlayerTaxIncome(player.id) + (extraReward && extraReward.gold ? extraReward.gold : 0);
+  player.gold = (player.gold || 0) + baseGold;
+  notes.push(`+${baseGold} Tanga`);
 
   playSfx(elephantUnlocked ? 'elephant' : 'win');
+  maybeTriggerHistoricalEvent(player);
   return { gains, notes, elephantUnlocked };
 }
 
 function penalizeWrongAnswer(player) {
   player.wrong += 1;
   player.streak = 0;
-  const lostInf = Math.min(40, Math.max(0, player.army.inf - 40));
+  const maxLoss = player.tactic === 'devor' ? 20 : 40;
+  const lostInf = Math.min(maxLoss, Math.max(0, player.army.inf - 40));
   player.army.inf -= lostInf;
   playSfx('wrong');
   return lostInf;
@@ -885,18 +967,22 @@ function renderEmpireStrip() {
             ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full text-white shrink-0" style="background:${th.color}">${mp.active ? 'Siz (Qulflangan)' : 'Navbat'}</span>`
             : `<span class="text-[10px] font-bold text-stone-500 shrink-0">${isLockedOther ? '🔒 ' : ''}${th.empireName}</span>`}
         </div>
-        <div class="grid grid-cols-3 gap-1.5 mt-2.5 text-center">
+        <div class="grid grid-cols-4 gap-1 mt-2.5 text-center">
           <div class="rounded-xl py-1.5 px-1 bg-[#F6F1E3] border border-[#E5DEC9]">
-            <div class="text-[10px] font-semibold text-stone-500">Shahar</div>
-            <div class="text-sm font-extrabold text-stone-900">${citiesCount}/14</div>
+            <div class="text-[9px] font-semibold text-stone-500">Shahar</div>
+            <div class="text-xs sm:text-sm font-extrabold text-stone-900">${citiesCount}/36</div>
           </div>
           <div class="rounded-xl py-1.5 px-1 bg-[#F6F1E3] border border-[#E5DEC9]">
-            <div class="text-[10px] font-semibold text-stone-500">Quvvat</div>
-            <div class="text-sm font-extrabold" style="color:${th.color}">${power.toLocaleString()}</div>
+            <div class="text-[9px] font-semibold text-stone-500">Quvvat</div>
+            <div class="text-xs sm:text-sm font-extrabold" style="color:${th.color}">${getArmyPower(p.army, p).toLocaleString()}</div>
+          </div>
+          <div class="rounded-xl py-1.5 px-1 bg-yellow-50 border border-yellow-300">
+            <div class="text-[9px] font-semibold text-amber-800">Tanga</div>
+            <div class="text-xs sm:text-sm font-extrabold text-amber-900">${(p.gold || 0).toLocaleString()}</div>
           </div>
           <div class="rounded-xl py-1.5 px-1 bg-amber-50 border border-amber-200">
-            <div class="text-[10px] font-semibold text-amber-800">Fillar</div>
-            <div class="text-sm font-extrabold text-amber-900">${p.army.ele} ta</div>
+            <div class="text-[9px] font-semibold text-amber-800">Fillar</div>
+            <div class="text-xs sm:text-sm font-extrabold text-amber-900">${p.army.ele}</div>
           </div>
         </div>
       </div>
@@ -969,12 +1055,22 @@ function renderActiveArmyBanner() {
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium text-stone-600 bg-[#FAF6EC] border border-[#E5DEC9] rounded-xl px-3 py-1.5">
-        <span><strong class="text-stone-900">2x Kuch</strong> = Savolsiz bosib olish</span>
-        <span><strong class="text-amber-900">Fil</strong> = 50/50 & 1v1 raqibni 2.5s to'xtatish</span>
-        <span><strong class="text-amber-900">Manjaniq</strong> = Qiyin qamalni 1 savolga tushirish</span>
-        <span><strong class="text-orange-900">40+ Otliq</strong> = Raqibga Reyd</span>
-        <span><strong class="text-sky-900">80+ Kamondor</strong> = Shahar himoya qalqoni</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#ECE4D0]">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="openEconomyModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-amber-500 border-b-amber-700 text-white text-xs font-extrabold hover:bg-amber-600">
+            🪙 Xazina & Bozor (${(p.gold || 0).toLocaleString()} tanga)
+          </button>
+          <button onclick="openDiplomacyModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-indigo-700 border-b-indigo-900 text-white text-xs font-extrabold hover:bg-indigo-800">
+            🤝 Sulh & Sarkardalar (${(p.allies || []).length}/5)
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1">
+          ${TACTICS_LIST.map(t => `
+            <button onclick="setPlayerTactic('${t.id}')" title="${escapeHtml(t.desc)}" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold border transition-all ${p.tactic === t.id ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-[#FAF6EC] text-stone-700 border-[#D8CCB0] hover:bg-amber-50'}">
+              ${t.name} (${t.short})
+            </button>
+          `).join('')}
+        </div>
       </div>
     </div>
   `;
@@ -1003,8 +1099,25 @@ function renderMapView() {
 }
 
 function renderSvgMap() {
+  const territoriesLayer = document.getElementById('mapTerritoriesLayer');
   const routesLayer = document.getElementById('mapRoutesLayer');
   const citiesLayer = document.getElementById('mapCitiesLayer');
+
+  let terrHtml = '';
+  CITIES_TEMPLATE.forEach(c => {
+    const st = state.cities[c.id];
+    if (!st || st.owner === null) return;
+    const th = EMPIRE_THEMES[st.owner];
+    const rad = c.isBoss ? 58 : 44;
+    const pts = [];
+    for (let k = 0; k < 8; k++) {
+      const ang = (Math.PI * 2 * k) / 8 + ((c.x + c.y) % 7) * 0.08;
+      const jitter = (k % 2 === 0 ? 1.06 : 0.9);
+      pts.push(`${Math.round(c.x + Math.cos(ang) * rad * jitter)},${Math.round(c.y + Math.sin(ang) * rad * 0.82 * jitter)}`);
+    }
+    terrHtml += `<polygon points="${pts.join(' ')}" fill="${th.color}" fill-opacity="0.24" stroke="${th.color}" stroke-opacity="0.58" stroke-width="2" stroke-dasharray="5 3"/>`;
+  });
+  if (territoriesLayer) territoriesLayer.innerHTML = terrHtml;
 
   const drawn = new Set();
   let routesHtml = '';
@@ -1015,6 +1128,11 @@ function renderSvgMap() {
       drawn.add(key);
       const target = CITIES_TEMPLATE.find(x => x.id === nid);
       if (!target) return;
+      const o1 = state.cities[c.id] ? state.cities[c.id].owner : null;
+      const o2 = state.cities[target.id] ? state.cities[target.id].owner : null;
+      if (o1 !== null && o1 === o2) {
+        routesHtml += `<line x1="${c.x}" y1="${c.y}" x2="${target.x}" y2="${target.y}" stroke="${EMPIRE_THEMES[o1].color}" stroke-width="5.5" opacity="0.45" stroke-linecap="round"/>`;
+      }
       routesHtml += `<line x1="${c.x}" y1="${c.y}" x2="${target.x}" y2="${target.y}" stroke="#8B6B3E" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.65"/>`;
     });
   });
@@ -1062,7 +1180,7 @@ function renderCityInspector() {
   const c = CITIES_TEMPLATE.find(x => x.id === state.selectedCityId) || CITIES_TEMPLATE[5];
   const st = state.cities[c.id];
   const activePlayer = state.players[state.currentTurn];
-  const myPower = getArmyPower(activePlayer.army);
+  const myPower = getArmyPower(activePlayer.army, activePlayer);
   const defPower = getCityDefensePower(c.id);
   const ownerPlayer = st.owner !== null ? state.players[st.owner] : null;
   const ownerTheme = st.owner !== null ? EMPIRE_THEMES[st.owner] : null;
@@ -1075,7 +1193,7 @@ function renderCityInspector() {
   const hasCavalryRaid = st.owner !== null && st.owner !== state.currentTurn && activePlayer.army.cav >= 40;
   const defHasArcherShield = ownerPlayer && ownerPlayer.army.arc >= 80;
   const hasElephantAdvantage = ownerPlayer && activePlayer.army.ele > ownerPlayer.army.ele;
-  const rivalPower = ownerPlayer ? getArmyPower(ownerPlayer.army) : 0;
+  const rivalPower = ownerPlayer ? getArmyPower(ownerPlayer.army, ownerPlayer) : 0;
   const attacker2xWeakerInDuel = ownerPlayer && (myPower * 2 <= rivalPower);
   const attacker2xStrongerInDuel = ownerPlayer && (myPower >= rivalPower * 2);
 
@@ -1147,6 +1265,9 @@ function renderCityInspector() {
       <div class="space-y-2">
         <button onclick="openCityBattle('${c.id}', 'fortify', 1)" class="btn-tactile w-full py-3 rounded-2xl bg-emerald-700 border-b-emerald-900 text-white font-extrabold text-sm hover:bg-emerald-800">
           Qal'ani Mustahkamlash & Qo'shin Yig'ish
+        </button>
+        <button onclick="fortifyCityWithGold('${c.id}')" class="btn-tactile w-full py-2.5 rounded-2xl bg-yellow-50 border border-amber-400 border-b-amber-600 text-amber-950 font-bold text-xs hover:bg-amber-100">
+          🪙 Tangaga Devor Qurish (180 tanga → +200 Mudofaa)
         </button>
         ${activePlayer.army.ele > 0 ? `
           <button onclick="stationElephant('${c.id}')" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-100 border border-amber-400 border-b-amber-600 text-amber-950 font-bold text-xs hover:bg-amber-200">
@@ -1294,15 +1415,19 @@ function openCityBattle(cityId, mode, questionsNeeded = 1, totalQuestions = null
   let strongSide = null;
   let eliminatedOptions = [];
   if (mode === 'duel' && defender) {
-    const attP = getArmyPower(attacker.army);
-    const defP = getArmyPower(defender.army);
+    const attP = getArmyPower(attacker.army, attacker);
+    const defP = getArmyPower(defender.army, defender);
     if (attP * 2 <= defP) {
       duelRoundsNeeded = 2;
-      strongSide = 'def';
-      eliminatedOptions = pickTwoWrongIndices(q);
+      if (attacker.tactic !== 'pistirma') {
+        strongSide = 'def';
+        eliminatedOptions = pickTwoWrongIndices(q);
+      }
     } else if (attP >= defP * 2) {
-      strongSide = 'att';
-      eliminatedOptions = pickTwoWrongIndices(q);
+      if (defender.tactic !== 'pistirma') {
+        strongSide = 'att';
+        eliminatedOptions = pickTwoWrongIndices(q);
+      }
     }
   }
 
@@ -2368,16 +2493,273 @@ function saveCustomQuestion() {
   ['newQText', 'newOpt0', 'newOpt1', 'newOpt2', 'newOpt3', 'newQExplain'].forEach(id => document.getElementById(id).value = '');
 }
 
+
+// ==================== GRAND STRATEGY v6: ECONOMY, DIPLOMACY, TACTICS & EVENTS ====================
+function closeStrategyModal() {
+  document.getElementById('strategyModal').classList.add('hidden');
+}
+
+function setPlayerTactic(tacticId) {
+  const p = state.players[state.currentTurn];
+  p.tactic = tacticId;
+  const t = TACTICS_LIST.find(x => x.id === tacticId);
+  addChronicle(`${p.name} taktikani o'zgartirdi: ${t ? t.name : tacticId} (${t ? t.short : ''})`, EMPIRE_THEMES[p.id].color);
+  saveState();
+  playSfx('click');
+  renderEmpireStrip();
+  renderActiveArmyBanner();
+  renderSvgMap();
+  renderCityInspector();
+  renderChronicle();
+}
+
+function fortifyCityWithGold(cityId) {
+  const p = state.players[state.currentTurn];
+  const st = state.cities[cityId];
+  const c = CITIES_TEMPLATE.find(x => x.id === cityId);
+  if (!st || st.owner !== p.id) return;
+  if ((p.gold || 0) < 180) {
+    playSfx('wrong');
+    alert("Xazinada yetarli tanga yo'q! Kamida 180 tanga kerak.");
+    return;
+  }
+  p.gold -= 180;
+  st.garrison += 200;
+  addChronicle(`${p.name} 180 tangaga ${c.name} qal'asiga tosh devor qurdirdi (+200 mudofaa)!`, EMPIRE_THEMES[p.id].color);
+  saveState();
+  playSfx('win');
+  renderEmpireStrip();
+  renderActiveArmyBanner();
+  renderSvgMap();
+  renderCityInspector();
+  renderChronicle();
+}
+
+function openEconomyModal() {
+  const p = state.players[state.currentTurn];
+  const tax = getPlayerTaxIncome(p.id);
+  document.getElementById('strategyModalTitle').textContent = `🪙 ${p.name} — Xazina va Bozor`;
+  document.getElementById('strategyModalSub').textContent = `Xazinada: ${(p.gold || 0).toLocaleString()} Oltin Tanga • Har to'g'ri javobda soliq daromadi: +${tax} tanga`;
+  document.getElementById('strategyModalBody').innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      ${MARKET_ITEMS.map(item => {
+        const canAfford = (p.gold || 0) >= item.cost;
+        return `
+          <div class="p-3 rounded-2xl bg-[#FAF6EC] border border-[#E2D9C3] flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-stone-900">${item.name}</div>
+              <div class="text-[11px] text-stone-600">${item.desc}</div>
+            </div>
+            <button onclick="buyMarketItem('${item.id}')" ${canAfford ? '' : 'disabled'} class="btn-tactile px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 ${canAfford ? 'bg-amber-600 border-b-amber-800 text-white hover:bg-amber-700' : 'bg-stone-200 text-stone-500 cursor-not-allowed'}">
+              ${item.cost} 🪙
+            </button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium">
+      <strong>Iqtisod qoidasi:</strong> Har bir egallangan shahar +15 tanga (Boss poytaxtlar +25 tanga) soliq keltiradi. <strong>Savdo Karvoni</strong> taktikasi tanga daromadini 2 baravar oshiradi!
+    </div>
+  `;
+  document.getElementById('strategyModal').classList.remove('hidden');
+}
+
+function buyMarketItem(itemId) {
+  const p = state.players[state.currentTurn];
+  const item = MARKET_ITEMS.find(x => x.id === itemId);
+  if (!item || (p.gold || 0) < item.cost) { playSfx('wrong'); return; }
+  p.gold -= item.cost;
+  if (itemId === 'inf') p.army.inf += 100;
+  if (itemId === 'arc') p.army.arc += 40;
+  if (itemId === 'cav') p.army.cav += 25;
+  if (itemId === 'cat') p.army.cat += 1;
+  if (itemId === 'ele') p.army.ele += 1;
+  addChronicle(`${p.name} bozordan ${item.cost} tangaga ${item.name} sotib oldi!`, EMPIRE_THEMES[p.id].color);
+  saveState();
+  playSfx('win');
+  renderEmpireStrip();
+  renderActiveArmyBanner();
+  renderCityInspector();
+  renderChronicle();
+  openEconomyModal();
+}
+
+function openDiplomacyModal() {
+  const p = state.players[state.currentTurn];
+  const myAllies = p.allies || [];
+  const otherPlayers = state.players.filter(x => x.id !== p.id);
+  document.getElementById('strategyModalTitle').textContent = `🤝 ${p.name} — Sulh va Tarixiy Sarkardalar`;
+  document.getElementById('strategyModalSub').textContent = `Xazinada: ${(p.gold || 0).toLocaleString()} Oltin Tanga • Tarixiy sarkardalar bilan sulh tuzing yoki yordam chaqiring`;
+
+  document.getElementById('strategyModalBody').innerHTML = `
+    <div class="space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-stone-600">Tarixiy Sarkardalar (Sulh & Yordam)</div>
+      ${HISTORICAL_WARLORDS.map(w => {
+        const isAllied = myAllies.includes(w.id);
+        const canBuy = (p.gold || 0) >= w.cost;
+        const canAid = (p.gold || 0) >= w.aidCost;
+        return `
+          <div class="p-3 rounded-2xl ${isAllied ? 'bg-emerald-50 border-2 border-emerald-400' : 'bg-[#FAF6EC] border border-[#E2D9C3]'} flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-stone-900">${w.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${w.title}</span>
+                ${isAllied ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Sulh tuzilgan</span>' : ''}
+              </div>
+              <div class="text-[11px] text-stone-600 mt-0.5">${w.desc}</div>
+            </div>
+            ${isAllied ? `
+              <button onclick="callWarlordAid('${w.id}')" ${canAid ? '' : 'disabled'} class="btn-tactile px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 ${canAid ? 'bg-emerald-700 border-b-emerald-900 text-white hover:bg-emerald-800' : 'bg-stone-200 text-stone-500 cursor-not-allowed'}">
+                Madad chaqirish (${w.aidCost} 🪙)
+              </button>
+            ` : `
+              <button onclick="signWarlordTreaty('${w.id}')" ${canBuy ? '' : 'disabled'} class="btn-tactile px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 ${canBuy ? 'bg-indigo-700 border-b-indigo-900 text-white hover:bg-indigo-800' : 'bg-stone-200 text-stone-500 cursor-not-allowed'}">
+                Sulh tuzish (${w.cost} 🪙)
+              </button>
+            `}
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="space-y-2 pt-2 border-t border-[#E2D9C3]">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-stone-600">Do'stlar bilan o'zaro Tinchlik Sulhi (100 🪙)</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${otherPlayers.map(op => {
+          const activeTreaty = (state.treaties || []).find(t => (t.a === p.id && t.b === op.id) || (t.b === p.id && t.a === op.id));
+          return `
+            <div class="p-3 rounded-2xl bg-white border border-[#E2D9C3] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-xs text-stone-900">${escapeHtml(op.name)}</div>
+                <div class="text-[10px] text-stone-500">${activeTreaty ? 'Tinchlik sulhi faol 🤝' : "Hozircha sulh yo'q"}</div>
+              </div>
+              ${activeTreaty
+                ? `<button onclick="breakPlayerTreaty(${op.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-[11px] font-bold hover:bg-rose-200">Sulhni buzish</button>`
+                : `<button onclick="signPlayerTreaty(${op.id})" ${(p.gold || 0) >= 100 ? '' : 'disabled'} class="btn-tactile px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold ${(p.gold || 0) >= 100 ? 'bg-emerald-600 border-b-emerald-800 text-white' : 'bg-stone-200 text-stone-500'}">Sulh (100 🪙)</button>`
+              }
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('strategyModal').classList.remove('hidden');
+}
+
+function signWarlordTreaty(wid) {
+  const p = state.players[state.currentTurn];
+  const w = HISTORICAL_WARLORDS.find(x => x.id === wid);
+  if (!w || (p.gold || 0) < w.cost || (p.allies || []).includes(wid)) { playSfx('wrong'); return; }
+  p.gold -= w.cost;
+  p.allies.push(wid);
+  if (w.reward.inf) p.army.inf += w.reward.inf;
+  if (w.reward.arc) p.army.arc += w.reward.arc;
+  if (w.reward.cav) p.army.cav += w.reward.cav;
+  if (w.reward.cat) p.army.cat += w.reward.cat;
+  if (w.reward.ele) p.army.ele += w.reward.ele;
+  addChronicle(`${p.name} ${w.name} bilan ittifoq va sulh tuzdi! (${w.desc})`, EMPIRE_THEMES[p.id].color);
+  saveState();
+  playSfx('elephant');
+  renderEmpireStrip();
+  renderActiveArmyBanner();
+  renderSvgMap();
+  renderCityInspector();
+  renderChronicle();
+  openDiplomacyModal();
+}
+
+function callWarlordAid(wid) {
+  const p = state.players[state.currentTurn];
+  const w = HISTORICAL_WARLORDS.find(x => x.id === wid);
+  if (!w || (p.gold || 0) < w.aidCost) { playSfx('wrong'); return; }
+  p.gold -= w.aidCost;
+  if (w.aid.inf) p.army.inf += w.aid.inf;
+  if (w.aid.arc) p.army.arc += w.aid.arc;
+  if (w.aid.cav) p.army.cav += w.aid.cav;
+  addChronicle(`${w.name} ittifoqchi ${p.name}ga shoshilinch madad qo'shini yubordi!`, '#047857');
+  saveState();
+  playSfx('win');
+  renderEmpireStrip();
+  renderActiveArmyBanner();
+  renderCityInspector();
+  renderChronicle();
+  openDiplomacyModal();
+}
+
+function signPlayerTreaty(otherId) {
+  const p = state.players[state.currentTurn];
+  if ((p.gold || 0) < 100) { playSfx('wrong'); return; }
+  p.gold -= 100;
+  state.treaties = state.treaties || [];
+  state.treaties.push({ a: p.id, b: otherId });
+  addChronicle(`${p.name} va ${state.players[otherId].name} o'rtasida tinchlik sulhi imzolandi!`, '#047857');
+  saveState();
+  playSfx('win');
+  renderEmpireStrip();
+  renderActiveArmyBanner();
+  renderChronicle();
+  openDiplomacyModal();
+}
+
+function breakPlayerTreaty(otherId) {
+  const p = state.players[state.currentTurn];
+  state.treaties = (state.treaties || []).filter(t => !((t.a === p.id && t.b === otherId) || (t.b === p.id && t.a === otherId)));
+  addChronicle(`${p.name} ${state.players[otherId].name} bilan sulhni bekor qildi!`, '#BE123C');
+  saveState();
+  playSfx('click');
+  renderChronicle();
+  openDiplomacyModal();
+}
+
+const HISTORICAL_EVENTS = [
+  { kind: 'bad', title: "🌵 Qurg'oqchilik!", text: "Ekinlar quridi — xazinadan 90 tanga sarflandi.", apply: (p) => { p.gold = Math.max(0, (p.gold || 0) - 90); } },
+  { kind: 'bad', title: "🦠 Vabo tarqaldi!", text: "Kasallik tufayli 60 nafar Navkar safdan chiqdi.", apply: (p) => { p.army.inf = Math.max(0, p.army.inf - 60); } },
+  { kind: 'bad', title: "🏴‍☠️ Qaroqchilar hujumi!", text: "Savdo karvoni talandi: -100 tanga va -10 Otliq.", apply: (p) => { p.gold = Math.max(0, (p.gold || 0) - 100); p.army.cav = Math.max(0, p.army.cav - 10); } },
+  { kind: 'bad', title: "🔥 Qal'ada qo'zg'olon!", text: "Shaharlaringizdan birida mudofaa 80 ga pasaydi.", apply: (p) => {
+    const owned = CITIES_TEMPLATE.filter(c => state.cities[c.id] && state.cities[c.id].owner === p.id);
+    if (owned.length) {
+      const target = owned[Math.floor(Math.random() * owned.length)];
+      state.cities[target.id].garrison = Math.max(120, state.cities[target.id].garrison - 80);
+    }
+  }},
+  { kind: 'good', title: "🐪 Ipak Yo'li karvoni!", text: "Boy savdogarlar soliq to'ladi: +220 Oltin Tanga!", apply: (p) => { p.gold = (p.gold || 0) + 220; } },
+  { kind: 'good', title: "⚔️ Ko'ngilli navkarlar!", text: "Xalq qo'shiningizga qo'shildi: +120 Navkar!", apply: (p) => { p.army.inf += 120; } }
+];
+
+function maybeTriggerHistoricalEvent(player) {
+  state.actionCount = (state.actionCount || 0) + 1;
+  if (state.actionCount % 4 !== 0) return;
+  const ev = HISTORICAL_EVENTS[Math.floor(Math.random() * HISTORICAL_EVENTS.length)];
+  ev.apply(player);
+  state.lastEvent = { title: ev.title, text: `${player.name}: ${ev.text}`, kind: ev.kind };
+  addChronicle(`${ev.title} (${player.name}) — ${ev.text}`, ev.kind === 'bad' ? '#B91C1C' : '#047857');
+  renderEventBanner();
+}
+
+function renderEventBanner() {
+  const el = document.getElementById('historicalEventBanner');
+  if (!el || !state.lastEvent) return;
+  const isBad = state.lastEvent.kind === 'bad';
+  el.className = `rounded-2xl p-3 sm:p-3.5 border-2 shadow-sm flex items-center justify-between gap-2 ${isBad ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-emerald-50 border-emerald-300 text-emerald-950'}`;
+  el.innerHTML = `
+    <div class="text-xs sm:text-sm font-bold">
+      <span class="font-extrabold">${escapeHtml(state.lastEvent.title)}</span> ${escapeHtml(state.lastEvent.text)}
+    </div>
+    <button onclick="document.getElementById('historicalEventBanner').classList.add('hidden')" class="text-xs font-extrabold opacity-70 hover:opacity-100 shrink-0">✕</button>
+  `;
+}
+
+
 // ==================== VICTORY & RESET ====================
 function checkCampaignVictory() {
-  const winner = state.players.find(p => getPlayerCitiesCount(p.id) >= 14);
+  const winner = state.players.find(p => getPlayerCitiesCount(p.id) >= 18);
   if (!winner) return;
   const th = EMPIRE_THEMES[winner.id];
   document.getElementById('victoryModal').classList.remove('hidden');
   document.getElementById('victoryModalContent').innerHTML = `
     <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-white font-display font-extrabold text-2xl" style="background:${th.color}">★</div>
     <h2 class="font-display font-extrabold text-2xl text-stone-900">BUYUK SARKARDA!</h2>
-    <p class="text-sm font-semibold text-stone-700"><strong>${escapeHtml(winner.name)}</strong> 14 ta shaharni egallab, Turon imperiyasini birlashtirdi! (${getArmyPower(winner.army).toLocaleString()} quvvat, ${winner.army.ele} ta Jangovar Fil)</p>
+    <p class="text-sm font-semibold text-stone-700"><strong>${escapeHtml(winner.name)}</strong> 18 ta shaharni egallab, Turon imperiyasini birlashtirdi! (${getArmyPower(winner.army).toLocaleString()} quvvat, ${winner.army.ele} ta Jangovar Fil)</p>
     <div class="flex gap-2 pt-2">
       <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Davom etish</button>
       ${isRoomController() ? '<button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-amber-600 border-b-amber-800 text-white font-bold text-xs">Yangi Yurish</button>' : ''}
@@ -2476,7 +2858,9 @@ function getSyncStateObj() {
     chronicle: state.chronicle,
     mistakes: state.mistakes,
     sectionStats: state.sectionStats,
-    customQuestions: state.customQuestions
+    customQuestions: state.customQuestions,
+    treaties: state.treaties || [],
+    lastEvent: state.lastEvent || null
   };
 }
 
@@ -2494,6 +2878,9 @@ function applySyncPayload(incoming) {
   state.mistakes = incoming.mistakes || state.mistakes;
   state.sectionStats = incoming.sectionStats || state.sectionStats;
   state.customQuestions = incoming.customQuestions || state.customQuestions;
+  if (Array.isArray(incoming.treaties)) state.treaties = incoming.treaties;
+  if (incoming.lastEvent !== undefined) { state.lastEvent = incoming.lastEvent; renderEventBanner(); }
+  ensureStateUpgraded(state);
   saveState(true);
   renderHeaderControls();
   if (state.activeTab === 'map') renderMapView();
@@ -2892,5 +3279,19 @@ try {
 initControls();
 switchTab(state.activeTab || 'map');
 </script>
+
+<!-- ECONOMY & DIPLOMACY GRAND STRATEGY MODAL -->
+<div id="strategyModal" class="hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="card-paper rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between gap-2 border-b border-[#E2D9C3] pb-3">
+      <div>
+        <h2 id="strategyModalTitle" class="font-display font-extrabold text-lg sm:text-xl text-stone-900">Xazina & Diplomatiya</h2>
+        <p id="strategyModalSub" class="text-xs font-medium text-stone-600"></p>
+      </div>
+      <button onclick="closeStrategyModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs hover:bg-stone-200">Yopish ✕</button>
+    </div>
+    <div id="strategyModalBody" class="space-y-3"></div>
+  </div>
+</div>
 </body>
 </html>
