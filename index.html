@@ -112,9 +112,9 @@
         <option value="all">Barcha bo'limlar (1–12)</option>
       </select>
       <button id="roomBtn" onclick="openRoomModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-700 border border-emerald-800 border-b-emerald-950 text-white text-xs font-bold hover:bg-emerald-800">Onlayn Xona</button>
-      <button onclick="openAddQuestionModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-white border border-[#D8CCB0] border-b-[#C2B391] text-stone-800 text-xs font-bold hover:bg-amber-50">+ Savol</button>
+      <button id="addQuestionBtn" onclick="openAddQuestionModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-white border border-[#D8CCB0] border-b-[#C2B391] text-stone-800 text-xs font-bold hover:bg-amber-50">+ Savol</button>
       <button id="soundToggleBtn" onclick="toggleSound()" class="btn-tactile px-2.5 py-1.5 rounded-xl bg-white border border-[#D8CCB0] border-b-[#C2B391] text-stone-700 text-xs font-bold hover:bg-amber-50">Ovoz: ON</button>
-      <button onclick="confirmResetCampaign()" class="btn-tactile px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-300 border-b-rose-500 text-rose-800 text-xs font-extrabold hover:bg-rose-100">↺ 0 ga tashlash</button>
+      <button id="resetCampaignBtn" onclick="confirmResetCampaign()" class="btn-tactile px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-300 border-b-rose-500 text-rose-800 text-xs font-extrabold hover:bg-rose-100">↺ 0 ga tashlash</button>
     </div>
   </div>
 
@@ -781,6 +781,10 @@ function initControls() {
   renderHeaderControls();
 }
 
+function isRoomController() {
+  return !mp.active || mp.isHost;
+}
+
 function renderHeaderControls() {
   document.getElementById('totalQCount').textContent = getAllQuestions().length;
   document.getElementById('soundToggleBtn').textContent = state.soundOn ? 'Ovoz: ON' : 'Ovoz: OFF';
@@ -791,9 +795,27 @@ function renderHeaderControls() {
   } else {
     mBadge.classList.add('hidden');
   }
+  const canControl = isRoomController();
+  const secSel = document.getElementById('globalSectionFilter');
+  if (secSel) {
+    secSel.value = state.sectionFilter || 'all';
+    secSel.disabled = !canControl;
+    secSel.classList.toggle('opacity-60', !canControl);
+    secSel.classList.toggle('cursor-not-allowed', !canControl);
+  }
+  const addBtn = document.getElementById('addQuestionBtn');
+  if (addBtn) addBtn.classList.toggle('hidden', !canControl);
+  const resetBtn = document.getElementById('resetCampaignBtn');
+  if (resetBtn) resetBtn.classList.toggle('hidden', !canControl);
 }
 
 function setSectionFilter(val) {
+  if (!isRoomController()) {
+    const secSel = document.getElementById('globalSectionFilter');
+    if (secSel) secSel.value = state.sectionFilter || 'all';
+    playSfx('wrong');
+    return;
+  }
   state.sectionFilter = val;
   usedQIndices.clear();
   saveState();
@@ -840,8 +862,8 @@ function renderEmpireStrip() {
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${th.color}"></span>
-            <input type="text" value="${escapeHtml(p.name)}" ${isLockedOther ? 'disabled' : `onclick="event.stopPropagation()" onchange="renamePlayer(${i}, this.value)"`}
-              class="font-bold text-sm text-stone-900 bg-transparent border-b border-transparent ${isLockedOther ? 'cursor-not-allowed' : 'hover:border-stone-300 focus:border-amber-700'} focus:outline-none w-28 sm:w-32 truncate"/>
+            <input type="text" value="${escapeHtml(p.name)}" ${!isRoomController() ? 'disabled' : `onclick="event.stopPropagation()" onchange="renamePlayer(${i}, this.value)"`}
+              class="font-bold text-sm text-stone-900 bg-transparent border-b border-transparent ${!isRoomController() ? 'cursor-not-allowed' : 'hover:border-stone-300 focus:border-amber-700'} focus:outline-none w-28 sm:w-32 truncate"/>
           </div>
           ${isTurn
             ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full text-white shrink-0" style="background:${th.color}">${mp.active ? 'Siz (Qulflangan)' : 'Navbat'}</span>`
@@ -871,7 +893,7 @@ function renderEmpireStrip() {
 }
 
 function renamePlayer(pid, newName) {
-  if (mp.active && pid !== mp.mySeat) return;
+  if (!isRoomController()) return;
   const clean = (newName || '').trim();
   if (!clean) return;
   state.players[pid].name = clean.slice(0, 22);
@@ -2292,9 +2314,10 @@ function answerRevansh(choiceIdx) {
 }
 
 // ==================== ADD CUSTOM QUESTION MODAL ====================
-function openAddQuestionModal() { document.getElementById('addQModal').classList.remove('hidden'); }
+function openAddQuestionModal() { if (!isRoomController()) { playSfx('wrong'); return; } document.getElementById('addQModal').classList.remove('hidden'); }
 function closeAddQuestionModal() { document.getElementById('addQModal').classList.add('hidden'); }
 function saveCustomQuestion() {
+  if (!isRoomController()) return;
   const sec = document.getElementById('newQSection').value;
   const qText = document.getElementById('newQText').value.trim();
   const opts = [0,1,2,3].map(i => document.getElementById(`newOpt${i}`).value.trim());
@@ -2328,12 +2351,13 @@ function checkCampaignVictory() {
     <p class="text-sm font-semibold text-stone-700"><strong>${escapeHtml(winner.name)}</strong> 14 ta shaharni egallab, Turon imperiyasini birlashtirdi! (${getArmyPower(winner.army).toLocaleString()} quvvat, ${winner.army.ele} ta Jangovar Fil)</p>
     <div class="flex gap-2 pt-2">
       <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Davom etish</button>
-      <button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-amber-600 border-b-amber-800 text-white font-bold text-xs">Yangi Yurish</button>
+      ${isRoomController() ? '<button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-amber-600 border-b-amber-800 text-white font-bold text-xs">Yangi Yurish</button>' : ''}
     </div>
   `;
 }
 
 function confirmResetCampaign() {
+  if (!isRoomController()) { playSfx('wrong'); return; }
   const m = document.getElementById('victoryModal');
   m.classList.remove('hidden');
   document.getElementById('victoryModalContent').innerHTML = `
@@ -2348,6 +2372,7 @@ function confirmResetCampaign() {
 }
 
 function resetCampaign() {
+  if (!isRoomController()) return;
   const savedCustom = state.customQuestions || [];
   const savedNames = state.players.map(p => p.name);
   state = createDefaultState();
@@ -2361,6 +2386,7 @@ function resetCampaign() {
 }
 
 function resetFullZero() {
+  if (!isRoomController()) return;
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   state = createDefaultState();
   saveState();
@@ -2526,6 +2552,7 @@ async function hostOnlineRoom() {
     state.recruitPlayerId = 0;
     playSfx('win');
     updateRoomUI();
+    renderHeaderControls();
     renderEmpireStrip();
     renderActiveArmyBanner();
     renderCityInspector();
@@ -2561,6 +2588,7 @@ async function joinOnlineRoom() {
     if (data.state && data.state.players) applySyncPayload(data.state);
     playSfx('win');
     updateRoomUI();
+    renderHeaderControls();
     renderEmpireStrip();
     renderActiveArmyBanner();
     renderCityInspector();
@@ -2581,6 +2609,7 @@ function leaveOnlineRoom() {
   if (mp.pollTimer) clearInterval(mp.pollTimer);
   mp = { active: false, isHost: false, code: null, mySeat: 0, version: 0, seats: [0], pollTimer: null, lastDuelKey: null };
   updateRoomUI();
+  renderHeaderControls();
   renderEmpireStrip();
   renderActiveArmyBanner();
   renderCityInspector();
