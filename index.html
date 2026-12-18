@@ -1021,11 +1021,15 @@ function renderCityInspector() {
 
   // Determine Tactical Matchup!
   const canInstantCrush = st.owner === null && myPower >= defPower * 2;
-  const isHardSiege = st.owner === null && myPower < defPower;
+  const isExtremeSiege = st.owner === null && myPower * 2 <= defPower;
+  const isHardSiege = st.owner === null && myPower < defPower && !isExtremeSiege;
   const hasCatapult = activePlayer.army.cat > 0;
   const hasCavalryRaid = st.owner !== null && st.owner !== state.currentTurn && activePlayer.army.cav >= 40;
   const defHasArcherShield = ownerPlayer && ownerPlayer.army.arc >= 80;
   const hasElephantAdvantage = ownerPlayer && activePlayer.army.ele > ownerPlayer.army.ele;
+  const rivalPower = ownerPlayer ? getArmyPower(ownerPlayer.army) : 0;
+  const attacker2xWeakerInDuel = ownerPlayer && (myPower * 2 <= rivalPower);
+  const attacker2xStrongerInDuel = ownerPlayer && (myPower >= rivalPower * 2);
 
   let matchupBadge = '';
   let buttonsHtml = '';
@@ -1040,34 +1044,50 @@ function renderCityInspector() {
           <button onclick="launchMarchAndAction('${c.id}', () => instantCrushCity('${c.id}'))" class="btn-tactile w-full py-3 rounded-2xl bg-emerald-700 border-b-emerald-900 text-white font-extrabold text-sm hover:bg-emerald-800">
             Qo'shin Bilan Darhol Bosib Olish! (Savolsiz)
           </button>
-          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 1))" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-100 border border-amber-400 border-b-amber-600 text-amber-950 font-bold text-xs hover:bg-amber-200">
-            Yoki 1 ta savol yechib qo'shimcha o'lja bilan egallash
+          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 2, 2))" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-100 border border-amber-400 border-b-amber-600 text-amber-950 font-bold text-xs hover:bg-amber-200">
+            Yoki 2 ta savol yechib qo'shimcha o'lja bilan egallash
           </button>
         </div>
       `;
-    } else if (isHardSiege) {
+    } else if (isExtremeSiege) {
       matchupBadge = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900">
-        Qal'a kuchliroq! Sizning quvvatingiz (${myPower}) &lt; Shahar mudofaasi (${defPower}). Egallash uchun <strong>2 ta ketma-ket savol</strong> kerak${hasCatapult ? ' — lekin sizda Manjaniq bor!' : " (yoki avval Qo'shin bo'limida armiya yig'ing)."}
+        Qo'shiningiz 2 baravar kam! Quvvatingiz (${myPower}) ≤ Mudofaa yarmi (${Math.floor(defPower / 2)}). Egallash uchun <strong>5 ta savoldan 4 tasiga</strong> to'g'ri javob kerak${hasCatapult ? ' — yoki Manjaniq bilan devorni buzing!' : " (yoki avval Qo'shin bo'limida armiya yig'ing)."}
       </div>`;
       buttonsHtml = `
         <div class="space-y-2">
           ${hasCatapult ? `
             <button onclick="useCatapultSiege('${c.id}')" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm hover:bg-amber-700">
-              Manjaniq Ishlatish (-1 Manjaniq → 1 ta Savol!)
+              Manjaniq Ishlatish (-1 Manjaniq → 2 ta Savol!)
             </button>
           ` : ''}
-          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 2))" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm hover:bg-rose-800">
-            Tavakkal Qamal (2 ta Savol Ketma-ket)
+          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 4, 5))" class="btn-tactile w-full py-3 rounded-2xl bg-rose-800 border-b-rose-950 text-white font-extrabold text-sm hover:bg-rose-900">
+            Og'ir Qamal (5 ta Savoldan 4 tasi!)
+          </button>
+        </div>
+      `;
+    } else if (isHardSiege) {
+      matchupBadge = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900">
+        Qal'a kuchliroq! Sizning quvvatingiz (${myPower}) &lt; Shahar mudofaasi (${defPower}). Egallash uchun <strong>3 ta ketma-ket savol</strong> kerak${hasCatapult ? ' — lekin sizda Manjaniq bor!' : " (yoki avval Qo'shin bo'limida armiya yig'ing)."}
+      </div>`;
+      buttonsHtml = `
+        <div class="space-y-2">
+          ${hasCatapult ? `
+            <button onclick="useCatapultSiege('${c.id}')" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm hover:bg-amber-700">
+              Manjaniq Ishlatish (-1 Manjaniq → 2 ta Savol!)
+            </button>
+          ` : ''}
+          <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 3, 3))" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm hover:bg-rose-800">
+            Tavakkal Qamal (3 ta Savol Ketma-ket)
           </button>
         </div>
       `;
     } else {
       matchupBadge = `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
-        Teng kuch! Sizning qo'shiningiz (${myPower}) qal'ani (${defPower}) <strong>1 ta savol</strong> bilan egallashga tayyor.
+        Teng kuch! Sizning qo'shiningiz (${myPower}) qal'ani (${defPower}) <strong>2 ta savol</strong> bilan egallashga tayyor.
       </div>`;
       buttonsHtml = `
-        <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 1))" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm hover:bg-amber-700">
-          Shaharni Egallash (1 ta Savol)
+        <button onclick="launchMarchAndAction('${c.id}', () => openCityBattle('${c.id}', 'conquer', 2, 2))" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm hover:bg-amber-700">
+          Shaharni Egallash (2 ta Savol)
         </button>
       `;
     }
@@ -1090,6 +1110,8 @@ function renderCityInspector() {
   } else {
     // Rival Friend's City!
     const notes = [];
+    if (attacker2xWeakerInDuel) notes.push(`Qo'shiningiz 2x kuchsiz (${myPower} vs ${rivalPower}): shaharni olish uchun 2 ta raund yutishingiz kerak, raqibda esa avtomatik 50/50 yordam bo'ladi!`);
+    if (attacker2xStrongerInDuel) notes.push(`Qo'shiningiz 2x kuchli (${myPower} vs ${rivalPower}): 1v1 jangda sizga avtomatik 50/50 yordam (2 ta xato variant o'chiriladi) beriladi!`);
     if (hasElephantAdvantage) notes.push(`Sizda Fil ko'p (${activePlayer.army.ele} > ${ownerPlayer.army.ele}): 1v1 jangda raqib 2.5 soniya kechikib javob beradi!`);
     if (defHasArcherShield) notes.push(`${escapeHtml(ownerPlayer.name)}da 80+ Kamondor bor: qal'asi 1-zarbaga chidaydi${hasCatapult ? ' (Manjaniqingiz uni buzadi!)' : '!'}`);
     if (!notes.length) notes.push(`1v1 jang! G'olib qo'shin shaharni egallaydi va +120 Navkar o'lja oladi.`);
@@ -1188,7 +1210,7 @@ function useCatapultSiege(cityId) {
   const c = CITIES_TEMPLATE.find(x => x.id === cityId);
   addChronicle(`<strong>${escapeHtml(p.name)}</strong> Manjaniq bilan ${c.name} devorlarini buzdi (-250 mudofaa)!`, EMPIRE_THEMES[p.id].color);
   saveState();
-  openCityBattle(cityId, 'conquer', 1);
+  openCityBattle(cityId, 'conquer', 2, 2);
 }
 
 function renderChronicle() {
@@ -1205,19 +1227,49 @@ function renderChronicle() {
 let activeBattle = null;
 let duelStunTimer = null;
 
-function openCityBattle(cityId, mode, questionsNeeded = 1) {
+function pickTwoWrongIndices(qObj) {
+  const wrongs = [0, 1, 2, 3].filter(i => i !== qObj.answer);
+  wrongs.sort(() => Math.random() - 0.5);
+  return wrongs.slice(0, 2);
+}
+
+function openCityBattle(cityId, mode, questionsNeeded = 1, totalQuestions = null) {
   playSfx('click');
   const city = CITIES_TEMPLATE.find(x => x.id === cityId);
   const st = state.cities[cityId];
   const attacker = state.players[state.currentTurn];
   const defender = st.owner !== null ? state.players[st.owner] : null;
   const q = pickRandomQuestion();
+  const totalQ = totalQuestions || questionsNeeded;
+
+  let duelRoundsNeeded = 1;
+  let strongSide = null;
+  let eliminatedOptions = [];
+  if (mode === 'duel' && defender) {
+    const attP = getArmyPower(attacker.army);
+    const defP = getArmyPower(defender.army);
+    if (attP * 2 <= defP) {
+      duelRoundsNeeded = 2;
+      strongSide = 'def';
+      eliminatedOptions = pickTwoWrongIndices(q);
+    } else if (attP >= defP * 2) {
+      strongSide = 'att';
+      eliminatedOptions = pickTwoWrongIndices(q);
+    }
+  }
 
   activeBattle = {
     city,
     mode,
     questionsNeeded,
+    totalQuestions: totalQ,
     questionsWon: 0,
+    questionsWrong: 0,
+    questionsAsked: 0,
+    duelRound: 1,
+    duelRoundsNeeded,
+    strongSide,
+    eliminatedOptions,
     attackerId: attacker.id,
     defenderId: defender ? defender.id : null,
     q,
@@ -1237,6 +1289,10 @@ function openCityBattle(cityId, mode, questionsNeeded = 1) {
         cityId: city.id,
         attackerId: attacker.id,
         defenderId: defender.id,
+        duelRound: 1,
+        duelRoundsNeeded,
+        strongSide,
+        eliminatedOptions,
         q: q
       });
     }
@@ -1256,13 +1312,17 @@ function closeBattleModal() {
 }
 
 function renderSoloCityBattleModal() {
-  const { city, mode, q, questionsNeeded, questionsWon } = activeBattle;
+  const { city, mode, q, questionsNeeded, totalQuestions, questionsWon, questionsWrong, questionsAsked } = activeBattle;
   const p = state.players[activeBattle.attackerId];
   const th = EMPIRE_THEMES[p.id];
   const canUse5050 = p.army.ele > 0 && !activeBattle.used5050;
+  const totalQ = totalQuestions || questionsNeeded;
+  const maxWrong = Math.max(0, totalQ - questionsNeeded);
 
   let badgeLabel = mode === 'conquer'
-    ? (questionsNeeded > 1 ? `Qattiq Qamal (${questionsWon + 1}/${questionsNeeded})` : 'Shaharga Yurish')
+    ? (totalQ > questionsNeeded
+        ? `Og'ir Qamal • Savol ${questionsAsked + 1}/${totalQ} (To'g'ri: ${questionsWon}/${questionsNeeded}, Xato: ${questionsWrong}/${maxWrong})`
+        : (questionsNeeded > 1 ? `Qamal (${questionsWon + 1}/${questionsNeeded} savol)` : 'Shaharga Yurish'))
     : mode === 'raid' ? 'Otliqlar Reydi (+100 Navkar)' : "Qal'ani Mustahkamlash";
 
   document.getElementById('battleModalContent').innerHTML = `
@@ -1317,6 +1377,9 @@ function answerSoloCityBattle(choiceIdx) {
   if (!activeBattle || activeBattle.resolved) return;
   activeBattle.resolved = true;
   const { city, mode, q, startTime, questionsNeeded } = activeBattle;
+  const totalQ = activeBattle.totalQuestions || questionsNeeded;
+  const maxWrong = Math.max(0, totalQ - questionsNeeded);
+  activeBattle.questionsAsked = (activeBattle.questionsAsked || 0) + 1;
   const p = state.players[activeBattle.attackerId];
   const th = EMPIRE_THEMES[p.id];
   const elapsedSec = (Date.now() - startTime) / 1000;
@@ -1338,13 +1401,14 @@ function answerSoloCityBattle(choiceIdx) {
 
   if (isCorrect) {
     activeBattle.questionsWon += 1;
-    // Check if Siege requires 2nd question!
+    // Check if Siege requires more questions!
     if (mode === 'conquer' && activeBattle.questionsWon < questionsNeeded) {
       const { notes } = awardTroopsForAnswer(p, elapsedSec);
+      const remainingNeed = questionsNeeded - activeBattle.questionsWon;
       saveState();
       resBox.innerHTML = `
         <div class="p-4 rounded-2xl bg-amber-50 border border-amber-400 space-y-1.5">
-          <div class="font-display font-extrabold text-sm text-amber-950">1-BOSQICH YORILDI! Qal'a darvozasini sindirish uchun 2-savolga o'ting!</div>
+          <div class="font-display font-extrabold text-sm text-amber-950">BOSQICH YORILDI (${activeBattle.questionsWon}/${questionsNeeded} to'g'ri)! Qal'ani olish uchun yana ${remainingNeed} ta to'g'ri javob kerak!</div>
           <div class="flex flex-wrap gap-1.5">${notes.map(n => `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white border border-amber-300 text-amber-950">${n}</span>`).join('')}</div>
         </div>
         <div class="p-3.5 rounded-2xl bg-white border border-[#E2D9C3]">
@@ -1352,7 +1416,7 @@ function answerSoloCityBattle(choiceIdx) {
           <p class="explain-text text-xs text-stone-800">${escapeHtml(q.explain)}</p>
         </div>
         <button onclick="nextSiegeQuestion()" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm">
-          Hal Qiluvchi 2-Savolga O'tish →
+          Keyingi Savolga O'tish (${activeBattle.questionsAsked + 1}/${totalQ}) →
         </button>
       `;
       return;
@@ -1395,8 +1459,31 @@ function answerSoloCityBattle(choiceIdx) {
       </button>
     `;
   } else {
+    activeBattle.questionsWrong = (activeBattle.questionsWrong || 0) + 1;
     const lost = penalizeWrongAnswer(p);
     recordMistake(q, p.name);
+
+    // For 4-out-of-5 siege, allow up to maxWrong (1) mistake if player can still reach questionsNeeded!
+    const remainingQuestions = totalQ - activeBattle.questionsAsked;
+    const canStillWin = mode === 'conquer' && activeBattle.questionsWrong <= maxWrong && (activeBattle.questionsWon + remainingQuestions >= questionsNeeded);
+    if (canStillWin) {
+      saveState();
+      resBox.innerHTML = `
+        <div class="p-4 rounded-2xl bg-orange-50 border border-orange-400 space-y-1">
+          <div class="font-display font-extrabold text-sm text-orange-950">XATO (${activeBattle.questionsWrong}/${maxWrong} xato ishlatildi)! Hali imkoniyat bor!</div>
+          <p class="text-xs font-semibold text-orange-900">-${lost} Navkar yo'qotildi. Qal'ani olish uchun qolgan savollardan ${questionsNeeded - activeBattle.questionsWon} tasini xatosiz yeching!</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-[#E2D9C3]">
+          <div class="text-[11px] font-extrabold uppercase text-amber-900 mb-1">Yodlab qoling</div>
+          <p class="explain-text text-xs text-stone-800">${escapeHtml(q.explain)}</p>
+        </div>
+        <button onclick="nextSiegeQuestion()" class="btn-tactile w-full py-3 rounded-2xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-sm">
+          Keyingi Savolga O'tish (${activeBattle.questionsAsked + 1}/${totalQ}) →
+        </button>
+      `;
+      return;
+    }
+
     addChronicle(`<strong>${escapeHtml(p.name)}</strong> ${city.name} yurishida xato qildi (-${lost} Navkar).`, '#BE123C');
     state.currentTurn = (state.currentTurn + 1) % 3;
     saveState();
@@ -1429,6 +1516,10 @@ function nextSiegeQuestion() {
 function renderLiveMultiDeviceDuelModal() {
   if (duelStunTimer) { clearInterval(duelStunTimer); duelStunTimer = null; }
   const { city, q, attackerId, defenderId } = activeBattle;
+  const duelRound = activeBattle.duelRound || 1;
+  const duelRoundsNeeded = activeBattle.duelRoundsNeeded || 1;
+  const strongSide = activeBattle.strongSide || null;
+  const eliminatedOptions = activeBattle.eliminatedOptions || [];
   const att = state.players[attackerId];
   const def = state.players[defenderId];
   const attTh = EMPIRE_THEMES[att.id];
@@ -1445,6 +1536,7 @@ function renderLiveMultiDeviceDuelModal() {
   const amDefender = mySeat === defenderId;
   const amParticipant = amAttacker || amDefender;
   const amStunned = (amDefender && attElephantStun) || (amAttacker && defElephantStun);
+  const iHave5050 = (amAttacker && strongSide === 'att') || (amDefender && strongSide === 'def');
   const myTh = amAttacker ? attTh : (amDefender ? defTh : { color: '#78716C', light: '#FAF6EC' });
   const roleLabel = amAttacker ? `${escapeHtml(att.name)} (Hujumchi — Siz)` : (amDefender ? `${escapeHtml(def.name)} (Himoyachi — Siz)` : "Tomoshabin (Jonli kuzatuv)");
 
@@ -1453,7 +1545,7 @@ function renderLiveMultiDeviceDuelModal() {
       <div class="flex items-center justify-between border-b border-[#EFE8D5] pb-2.5">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-400">JONLI 2-QURILMA 1v1 POYGA</span>
-          <h3 class="font-display font-extrabold text-base text-stone-900 mt-1">${city.name} Qal'asi Uchun Jonli Duell!</h3>
+          <h3 class="font-display font-extrabold text-base text-stone-900 mt-1">${city.name} Qal'asi Uchun Jonli Duell${duelRoundsNeeded > 1 ? ` (${duelRound}/${duelRoundsNeeded}-raund)` : ''}!</h3>
         </div>
         <button onclick="closeBattleModal()" class="text-stone-400 hover:text-stone-800 font-bold text-lg px-2">✕</button>
       </div>
@@ -1467,6 +1559,10 @@ function renderLiveMultiDeviceDuelModal() {
           <div style="width:${attPct}%; background:${attTh.color}" class="h-full"></div>
           <div style="width:${100 - attPct}%; background:${defTh.color}" class="h-full"></div>
         </div>
+        ${strongSide === 'att' ? `<div class="text-[11px] font-extrabold text-emerald-900 text-center bg-emerald-100 rounded-lg py-1">2x Qo'shin Ustunligi! ${escapeHtml(att.name)}ga 50/50 yordam (2 ta xato variant o'chirildi) berildi!</div>` : ''}
+        ${strongSide === 'def' ? `<div class="text-[11px] font-extrabold text-rose-900 text-center bg-rose-100 rounded-lg py-1">2x Qo'shin Ustunligi! ${escapeHtml(def.name)}da 50/50 yordam bor, ${escapeHtml(att.name)} esa 2 ta raund yutishi kerak!</div>` : ''}
+        ${strongSide === 'att' ? `<div class="text-[11px] font-extrabold text-emerald-900 text-center bg-emerald-100 rounded-lg py-1">2x Qo'shin Ustunligi! ${escapeHtml(att.name)}ga 50/50 yordam (2 ta xato variant o'chirildi) berildi!</div>` : ''}
+        ${strongSide === 'def' ? `<div class="text-[11px] font-extrabold text-rose-900 text-center bg-rose-100 rounded-lg py-1">2x Qo'shin Ustunligi! ${escapeHtml(def.name)}da 50/50 yordam bor, ${escapeHtml(att.name)} esa 2 ta raund yutishi kerak!</div>` : ''}
         ${attElephantStun ? `<div class="text-[11px] font-extrabold text-amber-900 text-center bg-amber-100 rounded-lg py-1">Fil Ustunligi! ${escapeHtml(att.name)}ning fillari ${escapeHtml(def.name)}ni 2.5 soniya ushlab turadi!</div>` : ''}
         ${defElephantStun ? `<div class="text-[11px] font-extrabold text-amber-900 text-center bg-amber-100 rounded-lg py-1">Fil Ustunligi! ${escapeHtml(def.name)}ning fillari ${escapeHtml(att.name)}ni 2.5 soniya ushlab turadi!</div>` : ''}
       </div>
@@ -1479,11 +1575,15 @@ function renderLiveMultiDeviceDuelModal() {
         <p class="q-text text-sm sm:text-base font-bold text-stone-900 leading-relaxed">${escapeHtml(q.q)}</p>
         ${amParticipant ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${q.options.map((opt, idx) => `
-              <button ${amStunned ? 'disabled' : ''} onclick="submitLiveDuelAnswer(${mySeat}, ${idx})" class="duel-btn live-duel-btn btn-tactile text-left px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 border-b-stone-400 text-xs sm:text-sm font-bold text-stone-800 hover:bg-amber-50 ${amStunned ? 'opacity-40 cursor-not-allowed' : ''}">
+            ${q.options.map((opt, idx) => {
+              const isElim = iHave5050 && eliminatedOptions.includes(idx);
+              const isDis = amStunned || isElim;
+              return `
+              <button ${isDis ? 'disabled' : ''} ${isElim ? 'data-elim="1"' : ''} onclick="submitLiveDuelAnswer(${mySeat}, ${idx})" class="duel-btn live-duel-btn btn-tactile text-left px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 border-b-stone-400 text-xs sm:text-sm font-bold text-stone-800 hover:bg-amber-50 ${isElim ? 'opacity-25 line-through cursor-not-allowed' : (amStunned ? 'opacity-40 cursor-not-allowed' : '')}">
                 <span class="font-extrabold mr-1">${['A','B','C','D'][idx]})</span> <span class="opt-text">${escapeHtml(opt)}</span>
               </button>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         ` : `
           <div class="p-3 rounded-xl bg-white/80 border border-stone-300 text-xs font-bold text-stone-700 text-center">
@@ -1509,7 +1609,7 @@ function renderLiveMultiDeviceDuelModal() {
         duelStunTimer = null;
         if (badge) badge.textContent = "Ochildi! Tezroq javob bering!";
         document.querySelectorAll('.live-duel-btn').forEach(btn => {
-          if (activeBattle && !activeBattle.resolved) {
+          if (activeBattle && !activeBattle.resolved && !btn.dataset.elim) {
             btn.disabled = false;
             btn.classList.remove('opacity-40', 'cursor-not-allowed');
           }
@@ -1541,6 +1641,10 @@ function renderDuelModal() {
   }
   if (duelStunTimer) { clearInterval(duelStunTimer); duelStunTimer = null; }
   const { city, q } = activeBattle;
+  const duelRound = activeBattle.duelRound || 1;
+  const duelRoundsNeeded = activeBattle.duelRoundsNeeded || 1;
+  const strongSide = activeBattle.strongSide || null;
+  const eliminatedOptions = activeBattle.eliminatedOptions || [];
   const att = state.players[activeBattle.attackerId];
   const def = state.players[activeBattle.defenderId];
   const attTh = EMPIRE_THEMES[att.id];
@@ -1559,7 +1663,7 @@ function renderDuelModal() {
       <div class="flex items-center justify-between border-b border-[#EFE8D5] pb-2.5">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300">1v1 Sarkarda Jangi</span>
-          <h3 class="font-display font-extrabold text-base text-stone-900 mt-1">${city.name} Qal'asi Uchun To'qnashuv!</h3>
+          <h3 class="font-display font-extrabold text-base text-stone-900 mt-1">${city.name} Qal'asi Uchun To'qnashuv${duelRoundsNeeded > 1 ? ` (${duelRound}/${duelRoundsNeeded}-raund)` : ''}!</h3>
         </div>
         <button onclick="closeBattleModal()" class="text-stone-400 hover:text-stone-800 font-bold text-lg px-2">✕</button>
       </div>
@@ -1585,11 +1689,15 @@ function renderDuelModal() {
         </div>
         <p class="q-text text-sm font-bold text-stone-900 mb-2.5 leading-snug">${escapeHtml(q.q)}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          ${q.options.map((opt, idx) => `
-            <button ${attElephantStun ? 'disabled' : ''} onclick="answerDuel(${def.id}, ${idx})" class="duel-btn duel-def-btn btn-tactile text-left px-3 py-2 rounded-xl bg-white border border-stone-300 border-b-stone-400 text-xs font-bold text-stone-800 hover:bg-amber-50 ${attElephantStun ? 'opacity-40 cursor-not-allowed' : ''}">
+          ${q.options.map((opt, idx) => {
+            const isElim = strongSide === 'def' && eliminatedOptions.includes(idx);
+            const isDis = attElephantStun || isElim;
+            return `
+            <button ${isDis ? 'disabled' : ''} ${isElim ? 'data-elim="1"' : ''} onclick="answerDuel(${def.id}, ${idx})" class="duel-btn duel-def-btn btn-tactile text-left px-3 py-2 rounded-xl bg-white border border-stone-300 border-b-stone-400 text-xs font-bold text-stone-800 hover:bg-amber-50 ${isElim ? 'opacity-25 line-through cursor-not-allowed' : (attElephantStun ? 'opacity-40 cursor-not-allowed' : '')}">
               <span class="font-extrabold mr-1">${['A','B','C','D'][idx]})</span> <span class="opt-text">${escapeHtml(opt)}</span>
             </button>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </div>
 
@@ -1601,11 +1709,15 @@ function renderDuelModal() {
         </div>
         <p class="q-text text-sm font-bold text-stone-900 mb-2.5 leading-snug">${escapeHtml(q.q)}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          ${q.options.map((opt, idx) => `
-            <button ${defElephantStun ? 'disabled' : ''} onclick="answerDuel(${att.id}, ${idx})" class="duel-btn duel-att-btn btn-tactile text-left px-3 py-2 rounded-xl bg-white border border-stone-300 border-b-stone-400 text-xs font-bold text-stone-800 hover:bg-amber-50 ${defElephantStun ? 'opacity-40 cursor-not-allowed' : ''}">
+          ${q.options.map((opt, idx) => {
+            const isElim = strongSide === 'att' && eliminatedOptions.includes(idx);
+            const isDis = defElephantStun || isElim;
+            return `
+            <button ${isDis ? 'disabled' : ''} ${isElim ? 'data-elim="1"' : ''} onclick="answerDuel(${att.id}, ${idx})" class="duel-btn duel-att-btn btn-tactile text-left px-3 py-2 rounded-xl bg-white border border-stone-300 border-b-stone-400 text-xs font-bold text-stone-800 hover:bg-amber-50 ${isElim ? 'opacity-25 line-through cursor-not-allowed' : (defElephantStun ? 'opacity-40 cursor-not-allowed' : '')}">
               <span class="font-extrabold mr-1">${['A','B','C','D'][idx]})</span> <span class="opt-text">${escapeHtml(opt)}</span>
             </button>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </div>
 
@@ -1626,7 +1738,7 @@ function renderDuelModal() {
         duelStunTimer = null;
         if (badge) badge.textContent = "Ochildi! Javob bering!";
         document.querySelectorAll(attElephantStun ? '.duel-def-btn' : '.duel-att-btn').forEach(btn => {
-          if (activeBattle && !activeBattle.resolved) {
+          if (activeBattle && !activeBattle.resolved && !btn.dataset.elim) {
             btn.disabled = false;
             btn.classList.remove('opacity-40', 'cursor-not-allowed');
           }
@@ -1655,13 +1767,20 @@ function answerDuel(responderId, choiceIdx, broadcastResult = false) {
   if (!isCorrect) recordMistake(q, state.players[responderId].name);
   document.querySelectorAll('.duel-btn').forEach(b => b.disabled = true);
 
-  const { notes } = awardTroopsForAnswer(winner, elapsedSec, { inf: 120, cat: 1 });
+  const duelRound = activeBattle.duelRound || 1;
+  const duelRoundsNeeded = activeBattle.duelRoundsNeeded || 1;
+  const needsNextRound = (winnerId === attackerId && duelRound < duelRoundsNeeded);
+
+  const { notes } = awardTroopsForAnswer(winner, elapsedSec, needsNextRound ? { inf: 60 } : { inf: 120, cat: 1 });
   const lostInf = penalizeWrongAnswer(loser);
   const st = state.cities[city.id];
 
   let statusMsg = '';
-  // Defender's Archer Shield check! (80+ archers block first capture unless attacker spends a Catapult)
-  if (winnerId === attackerId && loser.army.arc >= 80 && winner.army.cat === 0) {
+  if (needsNextRound) {
+    st.garrison = Math.max(120, st.garrison - 120);
+    statusMsg = `1-raund yutildi! Qo'shin 2x kuchsiz bo'lgani uchun 2-raundni ham yutish kerak!`;
+    addChronicle(`<strong>${escapeHtml(winner.name)}</strong> ${city.name} uchun 1-raundni yutdi, hal qiluvchi 2-raund oldinda!`, winTh.color);
+  } else if (winnerId === attackerId && loser.army.arc >= 80 && winner.army.cat === 0) {
     loser.army.arc -= 40;
     st.garrison = Math.max(120, st.garrison - 120);
     statusMsg = `${escapeHtml(loser.name)}ning Kamondorlari qal'ani saqlab qoldi (-40 Kamondor), lekin mudofaa kuchsizlandi!`;
@@ -1680,7 +1799,9 @@ function answerDuel(responderId, choiceIdx, broadcastResult = false) {
     addChronicle(`<strong>${escapeHtml(winner.name)}</strong> ${city.name} qal'asini ${escapeHtml(loser.name)} hujumidan himoya qildi!`, winTh.color);
   }
 
-  state.currentTurn = (state.currentTurn + 1) % 3;
+  if (!needsNextRound) {
+    state.currentTurn = (state.currentTurn + 1) % 3;
+  }
   saveState();
 
   if (broadcastResult && mp.active) {
@@ -1688,6 +1809,7 @@ function answerDuel(responderId, choiceIdx, broadcastResult = false) {
       type: 'LIVE_DUEL_RESULT',
       duelId: activeBattle.duelId,
       winnerId, loserId, statusMsg, lostInf, notes,
+      needsNextRound,
       correctOption: q.options[q.answer],
       explain: q.explain
     });
@@ -1710,10 +1832,42 @@ function answerDuel(responderId, choiceIdx, broadcastResult = false) {
       <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mb-1">Yodlab qoling</div>
       <p class="explain-text text-xs sm:text-sm text-stone-800 leading-relaxed">${escapeHtml(q.explain)}</p>
     </div>
-    <button onclick="closeBattleModal()" class="btn-tactile w-full py-3 rounded-2xl bg-stone-900 border-b-stone-950 text-white font-bold text-sm">
-      Xaritaga Qaytish
-    </button>
+    ${needsNextRound ? `
+      <button onclick="nextDuelRound()" class="btn-tactile w-full py-3 rounded-2xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-sm">
+        Hal Qiluvchi 2-Raundga O'tish →
+      </button>
+    ` : `
+      <button onclick="closeBattleModal()" class="btn-tactile w-full py-3 rounded-2xl bg-stone-900 border-b-stone-950 text-white font-bold text-sm">
+        Xaritaga Qaytish
+      </button>
+    `}
   `;
+}
+
+function nextDuelRound() {
+  if (!activeBattle) return;
+  const q = pickRandomQuestion();
+  activeBattle.duelRound = (activeBattle.duelRound || 1) + 1;
+  activeBattle.q = q;
+  activeBattle.eliminatedOptions = activeBattle.strongSide ? pickTwoWrongIndices(q) : [];
+  activeBattle.startTime = Date.now();
+  activeBattle.resolved = false;
+  if (activeBattle.isLiveMultiDevice && mp.active) {
+    activeBattle.duelId = 'duel_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    broadcastRoomEvent({
+      type: 'LIVE_DUEL_START',
+      duelId: activeBattle.duelId,
+      cityId: activeBattle.city.id,
+      attackerId: activeBattle.attackerId,
+      defenderId: activeBattle.defenderId,
+      duelRound: activeBattle.duelRound,
+      duelRoundsNeeded: activeBattle.duelRoundsNeeded,
+      strongSide: activeBattle.strongSide,
+      eliminatedOptions: activeBattle.eliminatedOptions,
+      q: q
+    });
+  }
+  renderDuelModal();
 }
 
 // ==================== VIEW 2: QO'SHIN YIG'ISH ====================
@@ -2571,6 +2725,10 @@ function handleIncomingLiveDuelStart(msg) {
     questionsWon: 0,
     attackerId: msg.attackerId,
     defenderId: msg.defenderId,
+    duelRound: msg.duelRound || 1,
+    duelRoundsNeeded: msg.duelRoundsNeeded || 1,
+    strongSide: msg.strongSide || null,
+    eliminatedOptions: msg.eliminatedOptions || [],
     q: msg.q,
     startTime: Date.now(),
     resolved: false,
@@ -2609,9 +2767,15 @@ function handleIncomingLiveDuelResult(msg) {
       <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mb-1">Yodlab qoling</div>
       <p class="explain-text text-xs sm:text-sm text-stone-800 leading-relaxed">${escapeHtml(msg.explain)}</p>
     </div>
-    <button onclick="closeBattleModal()" class="btn-tactile w-full py-3 rounded-2xl bg-stone-900 border-b-stone-950 text-white font-bold text-sm">
-      Xaritaga Qaytish
-    </button>
+    ${msg.needsNextRound ? `
+      <div class="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-xs font-extrabold text-rose-900 text-center">
+        Host 2-raundni boshlashini kuting...
+      </div>
+    ` : `
+      <button onclick="closeBattleModal()" class="btn-tactile w-full py-3 rounded-2xl bg-stone-900 border-b-stone-950 text-white font-bold text-sm">
+        Xaritaga Qaytish
+      </button>
+    `}
   `;
 }
 
