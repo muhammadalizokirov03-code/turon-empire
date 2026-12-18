@@ -101,20 +101,20 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="font-display font-extrabold text-base sm:text-lg tracking-wide text-stone-900 leading-none">TURON EMPIRE</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Taktik v2</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Jahon v5</span>
         </div>
-        <p class="text-[11px] font-medium text-stone-600 mt-0.5">Tarixiy Strategiya • <span id="totalQCount">193</span> ta Milliy Sertifikat savoli</p>
+        <p class="text-[11px] font-medium text-stone-600 mt-0.5">Tarixiy Strategiya • <span id="totalQCount">423</span> ta Milliy Sertifikat savoli</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <select id="globalSectionFilter" onchange="setSectionFilter(this.value)" class="text-xs font-semibold bg-white border border-[#D8CCB0] text-stone-800 rounded-xl px-2.5 py-2 focus:outline-none focus:border-amber-600 max-w-[170px] sm:max-w-[230px]">
         <option value="all">Barcha bo'limlar (1–12)</option>
       </select>
       <button id="roomBtn" onclick="openRoomModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-700 border border-emerald-800 border-b-emerald-950 text-white text-xs font-bold hover:bg-emerald-800">Onlayn Xona</button>
       <button onclick="openAddQuestionModal()" class="btn-tactile px-3 py-1.5 rounded-xl bg-white border border-[#D8CCB0] border-b-[#C2B391] text-stone-800 text-xs font-bold hover:bg-amber-50">+ Savol</button>
       <button id="soundToggleBtn" onclick="toggleSound()" class="btn-tactile px-2.5 py-1.5 rounded-xl bg-white border border-[#D8CCB0] border-b-[#C2B391] text-stone-700 text-xs font-bold hover:bg-amber-50">Ovoz: ON</button>
-      <button onclick="confirmResetCampaign()" class="btn-tactile px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-300 border-b-stone-400 text-stone-700 text-xs font-bold hover:bg-rose-50 hover:text-rose-800">Qayta</button>
+      <button onclick="confirmResetCampaign()" class="btn-tactile px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-300 border-b-rose-500 text-rose-800 text-xs font-extrabold hover:bg-rose-100">↺ 0 ga tashlash</button>
     </div>
   </div>
 
@@ -2163,11 +2163,12 @@ function confirmResetCampaign() {
   const m = document.getElementById('victoryModal');
   m.classList.remove('hidden');
   document.getElementById('victoryModalContent').innerHTML = `
-    <h2 class="font-display font-extrabold text-xl text-stone-900">Yangi Yurish Boshlaysizmi?</h2>
-    <p class="text-xs sm:text-sm font-medium text-stone-600 leading-relaxed">Shaharlar va qo'shinlar boshlang'ich holatga qaytadi. Ismlaringiz va qo'shgan savollaringiz saqlanib qoladi.</p>
-    <div class="flex gap-2 pt-2">
-      <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold text-xs">Bekor qilish</button>
-      <button onclick="resetCampaign()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-rose-700 border-b-rose-900 text-white font-bold text-xs">Ha, Qayta Boshlash</button>
+    <h2 class="font-display font-extrabold text-xl text-stone-900">O'yinni 0 ga tashlaysizmi?</h2>
+    <p class="text-xs sm:text-sm font-medium text-stone-600 leading-relaxed">Barcha 26 shahar, qo'shinlar, xatolar va statistika boshlang'ich 0 holatga qaytadi. Onlayn Xonada bo'lsangiz, barcha telefonlarda ham yangilanadi.</p>
+    <div class="space-y-2 pt-2">
+      <button onclick="resetCampaign()" class="btn-tactile w-full py-2.5 rounded-xl bg-amber-600 border-b-amber-800 text-white font-extrabold text-xs">↺ O'yinni 0 ga tashlash (ismlar qoladi)</button>
+      <button onclick="resetFullZero()" class="btn-tactile w-full py-2.5 rounded-xl bg-rose-700 border-b-rose-900 text-white font-extrabold text-xs">🗑 To'liq 0 ga tashlash (hamma narsani tozalash)</button>
+      <button onclick="document.getElementById('victoryModal').classList.add('hidden')" class="w-full py-2 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs">Bekor qilish</button>
     </div>
   `;
 }
@@ -2179,7 +2180,19 @@ function resetCampaign() {
   state.customQuestions = savedCustom;
   savedNames.forEach((n, i) => state.players[i].name = n);
   saveState();
+  playSfx('win');
   document.getElementById('victoryModal').classList.add('hidden');
+  renderHeaderControls();
+  switchTab('map');
+}
+
+function resetFullZero() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  state = createDefaultState();
+  saveState();
+  playSfx('win');
+  document.getElementById('victoryModal').classList.add('hidden');
+  renderHeaderControls();
   switchTab('map');
 }
 
