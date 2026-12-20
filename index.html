@@ -1135,6 +1135,7 @@ function renderUnitChip(type, label, count, role, classes) {
 
 // ==================== INTERACTIVE SVG MAP ====================
 function renderMapView() {
+  ensureHumanTurn();
   renderEmpireStrip();
   renderActiveArmyBanner();
   renderSvgMap();
@@ -2103,12 +2104,19 @@ let recruitState = { q: null, startTime: 0, answered: false };
 
 function renderRecruitView() {
   if (mp.active) state.recruitPlayerId = mp.mySeat;
+  else ensureHumanTurn();
   renderEmpireStrip();
   const sel = document.getElementById('recruitPlayerSelect');
-  sel.disabled = !!mp.active;
-  sel.classList.toggle('opacity-70', !!mp.active);
-  sel.classList.toggle('cursor-not-allowed', !!mp.active);
-  sel.innerHTML = state.players.map((p, i) => `<option value="${i}" ${state.recruitPlayerId === i ? 'selected' : ''}>${mp.active && i === mp.mySeat ? '🔒 ' : ''}${escapeHtml(p.name)} (${EMPIRE_THEMES[i].empireName})</option>`).join('');
+  const humanPlayers = state.players.filter(p => !p.isBot);
+  const lockSel = !!mp.active || humanPlayers.length <= 1;
+  sel.disabled = lockSel;
+  sel.classList.toggle('opacity-70', lockSel);
+  sel.classList.toggle('cursor-not-allowed', lockSel);
+  sel.innerHTML = state.players.map((p, i) => {
+    const isBotSeat = !mp.active && p.isBot;
+    return `<option value="${i}" ${state.recruitPlayerId === i ? 'selected' : ''} ${isBotSeat ? 'disabled' : ''}>${mp.active && i === mp.mySeat ? '🔒 ' : (isBotSeat ? '🤖 [AI] ' : '')}${escapeHtml(p.name)} (${EMPIRE_THEMES[i].empireName})</option>`;
+  }).join('');
+  sel.value = String(state.recruitPlayerId);
   renderRecruitArmyCards();
   if (!recruitState.q) loadRecruitQuestion();
 }
@@ -2118,6 +2126,13 @@ function switchRecruitPlayer(pid) {
     state.recruitPlayerId = mp.mySeat;
     const sel = document.getElementById('recruitPlayerSelect');
     if (sel) sel.value = String(mp.mySeat);
+    return;
+  }
+  if (!mp.active && state.players[pid] && state.players[pid].isBot) {
+    playSfx('wrong');
+    ensureHumanTurn();
+    const sel = document.getElementById('recruitPlayerSelect');
+    if (sel) sel.value = String(state.recruitPlayerId);
     return;
   }
   state.recruitPlayerId = pid;
@@ -2305,6 +2320,45 @@ function drawArenaStage() {
   const p = state.players[arenaState.step];
   const th = EMPIRE_THEMES[p.id];
   const q = arenaState.q;
+
+  if (!mp.active && p.isBot) {
+    const cfg = getBotDiffCfg();
+    el.innerHTML = `
+      <div class="space-y-3">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl border-2" style="background:${th.light}; border-color:${th.color}">
+          <span class="font-extrabold text-sm" style="color:${th.color}">🤖 Navbat: ${escapeHtml(p.name)} (${arenaState.step + 1}/3)</span>
+          <span class="text-xs font-extrabold text-indigo-900">AI o'zi javob bermoqda...</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center space-y-2">
+          <div class="text-sm font-extrabold text-indigo-950">🤖 ${escapeHtml(p.name)} (${cfg.label}) savolni tahlil qilmoqda...</div>
+          <div class="text-xs font-medium text-indigo-800">Bot o'z o'rniga o'zi javob beradi — siz uning o'rniga bosa olmaysiz.</div>
+        </div>
+      </div>
+    `;
+    const curStep = arenaState.step;
+    setTimeout(() => {
+      if (!arenaState || arenaState.step !== curStep || arenaState.answered) return;
+      arenaState.answered = true;
+      const isCorrect = Math.random() < cfg.accuracy;
+      const simTime = Math.max(1.8, cfg.duelSec + (Math.random() * 1.4 - 0.5));
+      if (isCorrect) awardTroopsForAnswer(p, simTime);
+      else penalizeWrongAnswer(p);
+      arenaState.results.push({ pid: p.id, correct: isCorrect, time: simTime });
+      if (arenaState.step === 2) {
+        const corrects = arenaState.results.filter(r => r.correct).sort((a, b) => a.time - b.time);
+        if (corrects.length > 0) {
+          const w = state.players[corrects[0].pid];
+          w.army.ele += 1;
+          w.army.inf += 200;
+          addChronicle(`Karvon O'ljasi: <strong>${escapeHtml(w.name)}</strong> eng tezkor javob berdi (+1 Fil, +200 Navkar)!`, EMPIRE_THEMES[w.id].color);
+        }
+      }
+      saveState();
+      renderEmpireStrip();
+      nextArenaStep();
+    }, 1150);
+    return;
+  }
 
   el.innerHTML = `
     <div class="space-y-3">
