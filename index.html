@@ -1397,7 +1397,7 @@ function instantCrushCity(cityId) {
 
   playSfx(c.reward.ele ? 'elephant' : 'win');
   addChronicle(`<strong>${escapeHtml(p.name)}</strong> ulkan qo'shini bilan <strong>${c.name}</strong>ni jangsiz taslim qildi! (O'lja: ${c.bonusText})`, th.color);
-  if (!mp.active) { state.currentTurn = (state.currentTurn + 1) % 3; } else { state.currentTurn = mp.mySeat; }
+  advanceToNextHumanTurn();
   saveState();
   renderMapView();
   checkCampaignVictory();
@@ -1659,7 +1659,7 @@ function answerSoloCityBattle(choiceIdx) {
       addChronicle(`<strong>${escapeHtml(p.name)}</strong> ${city.name} qal'asini mustahkamladi (+160 mudofaa)!`, th.color);
     }
 
-    if (!mp.active) { state.currentTurn = (state.currentTurn + 1) % 3; } else { state.currentTurn = mp.mySeat; }
+    advanceToNextHumanTurn();
     saveState();
 
     resBox.innerHTML = `
@@ -1704,7 +1704,7 @@ function answerSoloCityBattle(choiceIdx) {
     }
 
     addChronicle(`<strong>${escapeHtml(p.name)}</strong> ${city.name} yurishida xato qildi (-${lost} Navkar).`, '#BE123C');
-    if (!mp.active) { state.currentTurn = (state.currentTurn + 1) % 3; } else { state.currentTurn = mp.mySeat; }
+    advanceToNextHumanTurn();
     saveState();
 
     resBox.innerHTML = `
@@ -2029,7 +2029,7 @@ function answerDuel(responderId, choiceIdx, broadcastResult = false) {
   }
 
   if (!needsNextRound) {
-    if (!mp.active) { state.currentTurn = (state.currentTurn + 1) % 3; } else { state.currentTurn = mp.mySeat; }
+    advanceToNextHumanTurn();
   }
   saveState();
 
@@ -3515,6 +3515,21 @@ function setBotDifficulty(diffId) {
   renderBotModalUI();
   renderHeaderControls();
   restartBotLoop();
+}
+
+function advanceToNextHumanTurn() {
+  if (mp.active) {
+    state.currentTurn = mp.mySeat;
+    return;
+  }
+  for (let step = 1; step <= 3; step++) {
+    const nextIdx = (state.currentTurn + step) % 3;
+    if (state.players[nextIdx] && !state.players[nextIdx].isBot) {
+      state.currentTurn = nextIdx;
+      return;
+    }
+  }
+  state.currentTurn = 0;
 }
 
 function ensureHumanTurn() {
